@@ -31,7 +31,12 @@ final class GitHubStarPromptCoordinator: ObservableObject {
     @Published private(set) var openFailed = false
 
     // Shown in the Dashboard footer only once Later has been clicked - never appears from a toast-only flow.
-    var showsFooterStarButton: Bool { hasDeferredAtLeastOnce && (!isResolved || completionState != .none) }
+    // reo: no star prompts for the upstream repo.
+    #if LOCAL_BUILD
+        var showsFooterStarButton: Bool { false }
+    #else
+        var showsFooterStarButton: Bool { hasDeferredAtLeastOnce && (!isResolved || completionState != .none) }
+    #endif
 
     private static let repoURL = URL(string: "https://github.com/Beingpax/VoiceInk")!
     private static let showDelaySeconds: TimeInterval = 3
@@ -57,6 +62,9 @@ final class GitHubStarPromptCoordinator: ObservableObject {
     func scheduleIfNeeded(modelContainer: ModelContainer) {
         guard !hasScheduled else { return }
         hasScheduled = true
+        #if LOCAL_BUILD
+            return
+        #endif
         self.modelContainer = modelContainer
         guard Self.shouldShow else { return }
 

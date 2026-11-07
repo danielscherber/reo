@@ -48,6 +48,7 @@ final class CoreAudioRecorder: @unchecked Sendable {
     private var conversionBufferSize: UInt32 = 0
     // Software input gain (linear), set before the audio unit starts, read on audioProcessingQueue.
     private var inputGain: Float32 = 1
+    private var inputGainDB: Float32 = 0
 
     // Audio metering. Store bit patterns so the render callback never locks.
     private let averagePowerBits = ManagedAtomic<UInt32>(Float32(-160.0).bitPattern)
@@ -170,7 +171,8 @@ final class CoreAudioRecorder: @unchecked Sendable {
             // The output file is per recording; the AUHAL setup above is reused.
             try createOutputFile(at: url)
             resetAudioProcessingState()
-            inputGain = powf(10, Float32(UserDefaults.standard.double(forKey: Self.inputGainDBKey)) / 20)
+            inputGainDB = Float32(UserDefaults.standard.double(forKey: Self.inputGainDBKey))
+            inputGain = powf(10, inputGainDB / 20)
 
             try startAudioUnit()
         } catch {
@@ -911,8 +913,9 @@ final class CoreAudioRecorder: @unchecked Sendable {
         }
 
         let rms = sqrt(sum / Float(totalSamples))
-        let avgDb = 20.0 * log10(max(rms, 0.000001))
-        let peakDb = 20.0 * log10(max(peak, 0.000001))
+        // Meter shows the boosted level so the pill reacts like what the transcriber hears.
+        let avgDb = min(0, 20.0 * log10(max(rms, 0.000001)) + inputGainDB)
+        let peakDb = min(0, 20.0 * log10(max(peak, 0.000001)) + inputGainDB)
 
         averagePowerBits.store(avgDb.bitPattern, ordering: .relaxed)
         peakPowerBits.store(peakDb.bitPattern, ordering: .relaxed)

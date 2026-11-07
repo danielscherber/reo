@@ -105,6 +105,75 @@ struct AutoLearnSuggestionContent: View {
     }
 }
 
+/// Compact dark chip matching the minimal recorder pill.
+struct AutoLearnSuggestionChip: View {
+    let originalText: String?
+    let correctedText: String
+    var isApplying = false
+    var isValid = true
+    var errorMessage: String?
+    let onApprove: () -> Void
+    let onDismiss: () -> Void
+
+    var body: some View {
+        HStack(spacing: 8) {
+            if let originalText {
+                Text(originalText)
+                    .strikethrough()
+                    .foregroundStyle(.white.opacity(0.5))
+                    .lineLimit(1)
+                Image(systemName: "arrow.right")
+                    .font(.system(size: 9, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.5))
+                    .accessibilityLabel("Replace with")
+            }
+            Text(correctedText)
+                .fontWeight(.semibold)
+                .foregroundStyle(.white)
+                .lineLimit(1)
+
+            if let errorMessage {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .foregroundStyle(Color(nsColor: .systemRed))
+                    .help(errorMessage)
+                    .accessibilityLabel(errorMessage)
+            }
+
+            if isApplying {
+                ProgressView().controlSize(.mini)
+            } else {
+                Button(action: onApprove) {
+                    Label("Dictionary", systemImage: "plus")
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 3)
+                        .background(.white.opacity(0.16), in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.white)
+                .disabled(!isValid)
+                .accessibilityLabel("Add Correction")
+
+                Button(action: onDismiss) {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 9, weight: .bold))
+                        .padding(4)
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.white.opacity(0.6))
+                .accessibilityLabel("Dismiss")
+            }
+        }
+        .font(.system(size: 12))
+        .padding(.leading, 12)
+        .padding(.trailing, 6)
+        .padding(.vertical, 6)
+        .frame(maxWidth: 420)
+        .background(Color.black.opacity(0.82), in: Capsule())
+        .overlay(Capsule().strokeBorder(Color.white.opacity(0.12), lineWidth: 0.5))
+        .fixedSize()
+    }
+}
+
 private struct AutoLearnSuggestionSurface: ViewModifier {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     private let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)

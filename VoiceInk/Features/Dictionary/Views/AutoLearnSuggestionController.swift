@@ -10,7 +10,10 @@ private final class AutoLearnSuggestionPanel: NSPanel {
 @MainActor
 final class AutoLearnSuggestionController: ObservableObject {
     static let shared = AutoLearnSuggestionController()
-    static let dismissalSeconds = 10
+    static var usesCompactChip: Bool {
+        UserDefaults.standard.bool(forKey: RecorderDisplaySettingsKeys.minimalRecorder)
+    }
+    static var dismissalSeconds: Int { usesCompactChip ? 4 : 10 }
 
     @Published private(set) var suggestions: [AutoLearnSuggestion] = []
     @Published private(set) var isApplying = false
@@ -142,7 +145,17 @@ private struct AutoLearnSuggestionView: View {
     @ObservedObject var controller: AutoLearnSuggestionController
 
     var body: some View {
-        if let suggestion = controller.suggestions.first {
+        if let suggestion = controller.suggestions.first, AutoLearnSuggestionController.usesCompactChip {
+            AutoLearnSuggestionChip(
+                originalText: suggestion.originals.map(\.text).joined(separator: ", "),
+                correctedText: suggestion.replacementText,
+                isApplying: controller.isApplying,
+                isValid: controller.isValidSuggestion,
+                errorMessage: controller.errorMessage,
+                onApprove: { controller.resolve(approve: true) },
+                onDismiss: { controller.resolve(approve: false) }
+            )
+        } else if let suggestion = controller.suggestions.first {
             AutoLearnSuggestionContent(
                 originalText: suggestion.originals.map(\.text).joined(separator: ", "),
                 correctedText: suggestion.replacementText,
