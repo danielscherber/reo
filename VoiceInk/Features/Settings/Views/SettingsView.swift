@@ -27,6 +27,7 @@ struct SettingsView: View {
     @AppStorage(RecorderDisplaySettingsKeys.showLiveTranscript) private var showLiveTranscript = true
     @AppStorage(RecorderDisplaySettingsKeys.minimalRecorder) private var minimalRecorder = true
     @AppStorage(RecorderDisplaySettingsKeys.minimalRecorderScale) private var minimalRecorderScale = 1.0
+    @AppStorage(AppIdentity.whisperModelsPathKey) private var whisperModelsPath = ""
     @AppStorage(FinishAndSendSettings.key) private var finishAndSendKey = FinishAndSendKey.none.rawValue
     @State private var showResetOnboardingAlert = false
     @State private var showLanguageRestartAlert = false
@@ -34,6 +35,17 @@ struct SettingsView: View {
     @State private var isImportingSettings = false
 
     @State private var isRestoreClipboardExpanded = false
+
+    private func chooseWhisperModelsFolder() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.canCreateDirectories = true
+        panel.directoryURL = AppIdentity.whisperModelsDirectory
+        if panel.runModal() == .OK, let url = panel.url {
+            whisperModelsPath = url.path(percentEncoded: false)
+        }
+    }
 
     var body: some View {
         Form {
@@ -292,6 +304,26 @@ struct SettingsView: View {
                         showResetOnboardingAlert = true
                     }
                 }
+            }
+
+            Section {
+                LabeledContent("Whisper Model Folder") {
+                    HStack {
+                        Text(AppIdentity.whisperModelsDirectory.path(percentEncoded: false))
+                            .lineLimit(1)
+                            .truncationMode(.head)
+                            .foregroundStyle(.secondary)
+                            .help(AppIdentity.whisperModelsDirectory.path(percentEncoded: false))
+                        Button("Choose…") { chooseWhisperModelsFolder() }
+                        if !whisperModelsPath.isEmpty {
+                            Button("Default") { whisperModelsPath = "" }
+                        }
+                    }
+                }
+            } header: {
+                Text("Models")
+            } footer: {
+                Text("Point this at a folder with whisper.cpp .bin models (e.g. from another app) to reuse them instead of downloading copies. Restart reo after changing it.")
             }
 
             Section {

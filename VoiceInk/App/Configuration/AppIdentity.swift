@@ -10,6 +10,16 @@ enum AppIdentity {
             .appendingPathComponent(supportDirectoryName, isDirectory: true)
     }
 
+    static let whisperModelsPathKey = "WhisperModelsDirectoryPath"
+
+    /// User-chosen folder lets reo share whisper.cpp .bin models with other apps instead of downloading copies.
+    static var whisperModelsDirectory: URL {
+        if let path = UserDefaults.standard.string(forKey: whisperModelsPathKey), !path.isEmpty {
+            return URL(fileURLWithPath: path, isDirectory: true)
+        }
+        return supportDirectory.appendingPathComponent("WhisperModels", isDirectory: true)
+    }
+
     private static let migratedKey = "ReoLegacyDataMigrated"
 
     /// One-time copy of VoiceInk's settings and data. Copies only, so VoiceInk keeps working untouched.
