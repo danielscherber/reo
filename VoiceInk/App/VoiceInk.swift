@@ -162,6 +162,7 @@ struct VoiceInkApp: App {
         let menuBarManager = MenuBarManager()
         _menuBarManager = StateObject(wrappedValue: menuBarManager)
         menuBarManager.configure(engine: engine)
+        CursorGhostTextController.shared.configure(engine: engine)
 
         FolderSyncService.shared.configure(
             enhancementService: enhancementService, recordingShortcutManager: recordingShortcutManager,

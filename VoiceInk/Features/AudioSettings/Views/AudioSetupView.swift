@@ -30,7 +30,7 @@ struct AudioSetupView: View {
                 LabeledContent("Input Boost") {
                     HStack {
                         Slider(value: $inputGainDB, in: 0...24, step: 1)
-                        Text(inputGainDB == 0 ? "Off" : "+\(Int(inputGainDB)) dB")
+                        (inputGainDB == 0 ? Text("Off") : Text("+\(Int(inputGainDB)) dB"))
                             .monospacedDigit()
                             .frame(width: 52, alignment: .trailing)
                     }
@@ -38,7 +38,7 @@ struct AudioSetupView: View {
             } header: {
                 Text("Microphone Boost")
             } footer: {
-                Text("Amplifies quiet microphones inside VoiceInk only. System input volume is not changed.")
+                Text("Amplifies quiet microphones inside reo only. System input volume is not changed.")
             }
 
             Section {

@@ -38840,6 +38840,226 @@
           }
         }
       }
+    },
+    "Input Boost" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eingangsverstärkung"
+          }
+        }
+      }
+    },
+    "Off" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus"
+          }
+        }
+      }
+    },
+    "+%lld dB" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld dB"
+          }
+        }
+      }
+    },
+    "Microphone Boost" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mikrofon-Verstärkung"
+          }
+        }
+      }
+    },
+    "Amplifies quiet microphones inside reo only. System input volume is not changed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verstärkt leise Mikrofone nur innerhalb von reo. Die Eingangslautstärke des Systems bleibt unverändert."
+          }
+        }
+      }
+    },
+    "Minimal Pill" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimale Pille"
+          }
+        }
+      }
+    },
+    "Mini recorder shows only the waveform. Tap the pill to start or stop." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Mini-Recorder zeigt nur die Wellenform. Tippe auf die Pille zum Starten oder Stoppen."
+          }
+        }
+      }
+    },
+    "Pill Size" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pillengröße"
+          }
+        }
+      }
+    },
+    "Whisper Model Folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisper-Modellordner"
+          }
+        }
+      }
+    },
+    "Choose…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auswählen …"
+          }
+        }
+      }
+    },
+    "Models" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelle"
+          }
+        }
+      }
+    },
+    "Point this at a folder with whisper.cpp .bin models (e.g. from another app) to reuse them instead of downloading copies. Restart reo after changing it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle einen Ordner mit whisper.cpp-Modellen (.bin), z. B. von einer anderen App, um sie mitzunutzen statt Kopien zu laden. Nach einer Änderung reo neu starten."
+          }
+        }
+      }
+    },
+    "New Whisper model available: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neues Whisper-Modell verfügbar: %@"
+          }
+        }
+      }
+    },
+    "Show" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anzeigen"
+          }
+        }
+      }
+    },
+    "Sync Folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync-Ordner"
+          }
+        }
+      }
+    },
+    "Sync Now" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt synchronisieren"
+          }
+        }
+      }
+    },
+    "Turn Off" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausschalten"
+          }
+        }
+      }
+    },
+    "Sync" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisierung"
+          }
+        }
+      }
+    },
+    "Keeps dictionary, modes, prompts and settings in sync across Macs through a file in this folder, e.g. in iCloud Drive. Pick the same folder on every Mac. History and API keys stay on each Mac." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hält Wörterbuch, Modi, Prompts und Einstellungen über eine Datei in diesem Ordner auf allen Macs synchron, z. B. in iCloud Drive. Wähle auf jedem Mac denselben Ordner. Verlauf und API-Schlüssel bleiben auf dem jeweiligen Mac."
+          }
+        }
+      }
+    },
+    "Use for Sync" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für Sync verwenden"
+          }
+        }
+      }
+    },
+    "Live Text at Cursor" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live-Text am Cursor"
+          }
+        }
+      }
+    },
+    "Shows live text in gray right at the text cursor while recording with realtime models. Apps that don't report their cursor show nothing; corrections still appear after pasting." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt beim Aufnehmen mit Echtzeit-Modellen den Live-Text grau direkt am Textcursor. Apps, die ihren Cursor nicht melden, zeigen nichts; Korrekturen erscheinen trotzdem nach dem Einfügen."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

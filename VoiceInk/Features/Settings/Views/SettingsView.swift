@@ -29,6 +29,7 @@ struct SettingsView: View {
     @AppStorage(RecorderDisplaySettingsKeys.minimalRecorderScale) private var minimalRecorderScale = 1.0
     @AppStorage(AppIdentity.whisperModelsPathKey) private var whisperModelsPath = ""
     @AppStorage(FolderSyncService.folderPathKey) private var syncFolderPath = ""
+    @AppStorage(CursorGhostTextController.enabledKey) private var liveTextAtCursor = false
     @AppStorage(FinishAndSendSettings.key) private var finishAndSendKey = FinishAndSendKey.none.rawValue
     @State private var showResetOnboardingAlert = false
     @State private var showLanguageRestartAlert = false
@@ -265,6 +266,13 @@ struct SettingsView: View {
                     }
                 }
                 .disabled(recorderUIManager.recorderPanelStyle != .mini)
+
+                Toggle(isOn: $liveTextAtCursor) {
+                    HStack(spacing: 4) {
+                        Text("Live Text at Cursor")
+                        InfoTip("Shows live text in gray right at the text cursor while recording with realtime models. Apps that don't report their cursor show nothing; corrections still appear after pasting.")
+                    }
+                }
 
                 if minimalRecorder && recorderUIManager.recorderPanelStyle == .mini {
                     LabeledContent("Pill Size") {
