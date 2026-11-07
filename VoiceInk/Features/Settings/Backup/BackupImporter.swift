@@ -9,12 +9,13 @@ enum BackupImporter {
         _ backup: BackupFile, categories: Set<BackupCategory>, enhancementService: AIEnhancementService,
         recordingShortcutManager: RecordingShortcutManager, menuBarManager: MenuBarManager,
         mediaController: MediaController, playbackController: PlaybackController, recorderUIManager: RecorderUIManager,
-        modelContext: ModelContext, transcriptionModelManager: TranscriptionModelManager
+        modelContext: ModelContext, transcriptionModelManager: TranscriptionModelManager,
+        dictionaryMode: DictionaryImportMode = .merge
     ) async throws {
         var shouldRepairModePromptSelections = false
 
         if categories.contains(.dictionary) {
-            try await importDictionary(from: backup, modelContext: modelContext)
+            try await importDictionary(from: backup, modelContext: modelContext, mode: dictionaryMode)
         }
 
         if categories.contains(.general) {
@@ -226,7 +227,9 @@ enum BackupImporter {
     }
 
     @MainActor
-    private static func importDictionary(from backup: BackupFile, modelContext: ModelContext) async throws {
+    private static func importDictionary(
+        from backup: BackupFile, modelContext: ModelContext, mode: DictionaryImportMode
+    ) async throws {
         guard backup.vocabularyWords != nil || backup.wordReplacements != nil else {
             print("No new dictionary entries were imported.")
             DictionaryService.cleanUpDictionaryContent(context: modelContext, source: "settings import")
@@ -252,7 +255,7 @@ enum BackupImporter {
 
         let result = try await DictionaryImportExportService.apply(
             archive: archive,
-            mode: .merge,
+            mode: mode,
             modelContext: modelContext
         )
         DictionaryService.cleanUpDictionaryContent(context: modelContext, source: "settings import")

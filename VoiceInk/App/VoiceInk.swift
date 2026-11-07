@@ -163,6 +163,11 @@ struct VoiceInkApp: App {
         _menuBarManager = StateObject(wrappedValue: menuBarManager)
         menuBarManager.configure(engine: engine)
 
+        FolderSyncService.shared.configure(
+            enhancementService: enhancementService, recordingShortcutManager: recordingShortcutManager,
+            menuBarManager: menuBarManager, recorderUIManager: recorderUIManager,
+            modelContext: resolvedContainer.mainContext, transcriptionModelManager: transcriptionModelManager)
+
         let activeWindowService = ActiveWindowService.shared
         _activeWindowService = StateObject(wrappedValue: activeWindowService)
 

@@ -28,6 +28,7 @@ struct SettingsView: View {
     @AppStorage(RecorderDisplaySettingsKeys.minimalRecorder) private var minimalRecorder = true
     @AppStorage(RecorderDisplaySettingsKeys.minimalRecorderScale) private var minimalRecorderScale = 1.0
     @AppStorage(AppIdentity.whisperModelsPathKey) private var whisperModelsPath = ""
+    @AppStorage(FolderSyncService.folderPathKey) private var syncFolderPath = ""
     @AppStorage(FinishAndSendSettings.key) private var finishAndSendKey = FinishAndSendKey.none.rawValue
     @State private var showResetOnboardingAlert = false
     @State private var showLanguageRestartAlert = false
@@ -35,6 +36,20 @@ struct SettingsView: View {
     @State private var isImportingSettings = false
 
     @State private var isRestoreClipboardExpanded = false
+
+    private func chooseSyncFolder() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.canCreateDirectories = true
+        panel.prompt = String(localized: "Use for Sync")
+        panel.directoryURL = FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent("Library/Mobile Documents/com~apple~CloudDocs", isDirectory: true)
+        if panel.runModal() == .OK, let url = panel.url {
+            syncFolderPath = url.path(percentEncoded: false)
+            FolderSyncService.shared.resetState()
+        }
+    }
 
     private func chooseWhisperModelsFolder() {
         let panel = NSOpenPanel()
@@ -367,6 +382,27 @@ struct SettingsView: View {
                 Text("Backup")
             } footer: {
                 Text("Export all settings, or choose specific categories when importing a backup.")
+            }
+
+            Section {
+                LabeledContent("Sync Folder") {
+                    HStack {
+                        Text(syncFolderPath.isEmpty ? String(localized: "Off") : syncFolderPath)
+                            .lineLimit(1)
+                            .truncationMode(.head)
+                            .foregroundStyle(.secondary)
+                            .help(syncFolderPath)
+                        Button("Choose…") { chooseSyncFolder() }
+                        if !syncFolderPath.isEmpty {
+                            Button("Sync Now") { Task { await FolderSyncService.shared.syncNow() } }
+                            Button("Turn Off") { syncFolderPath = "" }
+                        }
+                    }
+                }
+            } header: {
+                Text("Sync")
+            } footer: {
+                Text("Keeps dictionary, modes, prompts and settings in sync across Macs through a file in this folder, e.g. in iCloud Drive. Pick the same folder on every Mac. History and API keys stay on each Mac.")
             }
 
             Section("Diagnostics") {
