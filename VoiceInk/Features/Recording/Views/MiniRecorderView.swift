@@ -8,11 +8,15 @@ struct MiniRecorderView<S: RecorderStateProvider & ObservableObject>: View {
     let onCloseTapped: () -> Void
     let onAssistantFollowUp: (String) -> Void
     @AppStorage(RecorderDisplaySettingsKeys.showLiveTranscript) private var showLiveTranscript = true
+    @AppStorage(RecorderDisplaySettingsKeys.minimalRecorder) private var minimal = true
+    @AppStorage(RecorderDisplaySettingsKeys.minimalRecorderScale) private var minimalScale = 1.0
 
     // MARK: - Layout Constants
 
     private let controlBarHeight: CGFloat = 40
     private let compactWidth: CGFloat = 184
+    private let minimalWidth: CGFloat = 112
+    private let minimalHeight: CGFloat = 32
     private let expandedWidth: CGFloat = 300
     private let assistantWidth: CGFloat = 520
     private let compactCornerRadius: CGFloat = 20
@@ -20,7 +24,8 @@ struct MiniRecorderView<S: RecorderStateProvider & ObservableObject>: View {
 
     // true when live transcript is streaming in during recording
     private var hasLiveTranscript: Bool {
-        showLiveTranscript
+        !minimal
+            && showLiveTranscript
             && stateProvider.recordingState == .recording
             && !stateProvider.partialTranscript.isEmpty
     }
@@ -70,6 +75,32 @@ struct MiniRecorderView<S: RecorderStateProvider & ObservableObject>: View {
         .frame(height: controlBarHeight)
     }
 
+    // Waveform-only pill; tapping it toggles recording.
+    private var minimalBar: some View {
+        let isProcessing = stateProvider.recordingState == .transcribing
+            || stateProvider.recordingState == .enhancing
+        return Group {
+            if isProcessing {
+                // Wordless and large enough to read; the stacked label+dots version shrinks to tiny text here.
+                ProgressAnimation(color: .white, animationSpeed: 0.2)
+                    .scaleEffect(2)
+                    .transition(.opacity)
+            } else {
+                RecorderStatusDisplay(
+                    currentState: stateProvider.recordingState,
+                    audioMeterProvider: recorder.audioMeterSnapshot
+                )
+            }
+        }
+        .animation(.easeInOut(duration: 0.2), value: isProcessing)
+        .padding(.horizontal, 16)
+        .frame(width: minimalWidth, height: minimalHeight)
+        .scaleEffect(minimalScale)
+        .frame(width: minimalWidth * minimalScale, height: minimalHeight * minimalScale)
+        .contentShape(Rectangle())
+        .onTapGesture(perform: onRecordButtonTapped)
+    }
+
     private var transcriptSection: some View {
         VStack(spacing: 0) {
             if hasLiveTranscript {
@@ -80,6 +111,20 @@ struct MiniRecorderView<S: RecorderStateProvider & ObservableObject>: View {
     }
 
     var body: some View {
+        if minimal && !hasAssistantResponse {
+            minimalBar
+                .background(Color.black.opacity(0.82))
+                .overlay(Capsule().strokeBorder(Color.white.opacity(0.12), lineWidth: 0.5))
+                .clipShape(Capsule())
+                .gesture(WindowDragGesture())
+                .allowsWindowActivationEvents()
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+        } else {
+            standardBody
+        }
+    }
+
+    private var standardBody: some View {
         VStack(spacing: 0) {
             if hasAssistantResponse {
                 AssistantPanelView(

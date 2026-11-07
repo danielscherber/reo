@@ -10,6 +10,8 @@ enum CleanupSettingsKeys {
 
 enum RecorderDisplaySettingsKeys {
     static let showLiveTranscript = "ShowLiveTranscript"
+    static let minimalRecorder = "MinimalRecorder"
+    static let minimalRecorderScale = "MinimalRecorderScale"
 }
 
 enum CloudTranscriptionSettings {
@@ -58,6 +60,8 @@ enum AppDefaults {
             "AppendTrailingSpace": true,
             "RecorderType": "mini",
             RecorderDisplaySettingsKeys.showLiveTranscript: true,
+            RecorderDisplaySettingsKeys.minimalRecorder: true,
+            RecorderDisplaySettingsKeys.minimalRecorderScale: 1.0,
             CloudTranscriptionSettings.timeoutKey: CloudTranscriptionSettings.defaultTimeout,
 
             // Cleanup

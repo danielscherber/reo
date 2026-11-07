@@ -78,10 +78,14 @@ private extension ViewType {
         .audio,
     ]
 
-    static let secondaryItems: [ViewType] = [
-        .settings,
-        .license,
-    ]
+    // Self-built copies are always licensed, so the license page is just a sales pitch there.
+    static let secondaryItems: [ViewType] = {
+        #if LOCAL_BUILD
+            [.settings]
+        #else
+            [.settings, .license]
+        #endif
+    }()
 
     static func assertSidebarItemsCoverAllCases() {
         #if DEBUG

@@ -46,6 +46,8 @@ final class CoreAudioRecorder: @unchecked Sendable {
     // Conversion buffer, used only on audioProcessingQueue.
     private var conversionBuffer: UnsafeMutablePointer<Int16>?
     private var conversionBufferSize: UInt32 = 0
+    // Software input gain (linear), set before the audio unit starts, read on audioProcessingQueue.
+    private var inputGain: Float32 = 1
 
     // Audio metering. Store bit patterns so the render callback never locks.
     private let averagePowerBits = ManagedAtomic<UInt32>(Float32(-160.0).bitPattern)
@@ -168,6 +170,7 @@ final class CoreAudioRecorder: @unchecked Sendable {
             // The output file is per recording; the AUHAL setup above is reused.
             try createOutputFile(at: url)
             resetAudioProcessingState()
+            inputGain = powf(10, Float32(UserDefaults.standard.double(forKey: Self.inputGainDBKey)) / 20)
 
             try startAudioUnit()
         } catch {
@@ -1031,6 +1034,14 @@ final class CoreAudioRecorder: @unchecked Sendable {
         audioProcessingScheduled.store(false, ordering: .relaxed)
     }
 
+    static let inputGainDBKey = "microphoneInputGainDB"
+
+    /// Boosts quiet input; tanh soft-limits so boosted peaks don't hard-clip.
+    @inline(__always)
+    private func applyGain(_ sample: Float32) -> Float32 {
+        inputGain == 1 ? sample : tanhf(sample * inputGain)
+    }
+
     private func convertAndWriteToFile(
         inputSamples: UnsafeMutablePointer<Float32>,
         frameCount: UInt32,
@@ -1062,7 +1073,7 @@ final class CoreAudioRecorder: @unchecked Sendable {
                 sample /= Float32(inputChannels)
 
                 // Convert to Int16 with clipping
-                let scaled = sample * 32767.0
+                let scaled = applyGain(sample) * 32767.0
                 let clipped = max(-32768.0, min(32767.0, scaled))
                 outputBuffer[i] = Int16(clipped)
             }
@@ -1086,7 +1097,7 @@ final class CoreAudioRecorder: @unchecked Sendable {
                 sample /= Float32(inputChannels)
 
                 // Convert to Int16
-                let scaled = sample * 32767.0
+                let scaled = applyGain(sample) * 32767.0
                 let clipped = max(-32768.0, min(32767.0, scaled))
                 outputBuffer[i] = Int16(clipped)
             }

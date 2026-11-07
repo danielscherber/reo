@@ -25,6 +25,8 @@ struct SettingsView: View {
     @AppStorage(AppLanguagePreference.userDefaultsKey) private var appLanguagePreference = AppLanguagePreference
         .systemValue
     @AppStorage(RecorderDisplaySettingsKeys.showLiveTranscript) private var showLiveTranscript = true
+    @AppStorage(RecorderDisplaySettingsKeys.minimalRecorder) private var minimalRecorder = true
+    @AppStorage(RecorderDisplaySettingsKeys.minimalRecorderScale) private var minimalRecorderScale = 1.0
     @AppStorage(FinishAndSendSettings.key) private var finishAndSendKey = FinishAndSendKey.none.rawValue
     @State private var showResetOnboardingAlert = false
     @State private var showLanguageRestartAlert = false
@@ -228,6 +230,20 @@ struct SettingsView: View {
                     }
                 }
                 .pickerStyle(.menu)
+
+                Toggle(isOn: $minimalRecorder) {
+                    HStack(spacing: 4) {
+                        Text("Minimal Pill")
+                        InfoTip("Mini recorder shows only the waveform. Tap the pill to start or stop.")
+                    }
+                }
+                .disabled(recorderUIManager.recorderPanelStyle != .mini)
+
+                if minimalRecorder && recorderUIManager.recorderPanelStyle == .mini {
+                    LabeledContent("Pill Size") {
+                        Slider(value: $minimalRecorderScale, in: 0.8...1.8, step: 0.1)
+                    }
+                }
 
                 Toggle(isOn: $showLiveTranscript) {
                     HStack(spacing: 4) {

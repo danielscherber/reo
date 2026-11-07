@@ -8,6 +8,7 @@ struct AudioSetupView: View {
     @ObservedObject private var playbackController = PlaybackController.shared
     @State private var microphoneSourceBeforePriorityOrder: MicrophoneSourceSelection = .systemDefault
     @State private var refreshIconRotation = 0.0
+    @AppStorage(CoreAudioRecorder.inputGainDBKey) private var inputGainDB = 0.0
 
     var body: some View {
         Form {
@@ -23,6 +24,21 @@ struct AudioSetupView: View {
                 } header: {
                     Text("Priority Order")
                 }
+            }
+
+            Section {
+                LabeledContent("Input Boost") {
+                    HStack {
+                        Slider(value: $inputGainDB, in: 0...24, step: 1)
+                        Text(inputGainDB == 0 ? "Off" : "+\(Int(inputGainDB)) dB")
+                            .monospacedDigit()
+                            .frame(width: 52, alignment: .trailing)
+                    }
+                }
+            } header: {
+                Text("Microphone Boost")
+            } footer: {
+                Text("Amplifies quiet microphones inside VoiceInk only. System input volume is not changed.")
             }
 
             Section {
