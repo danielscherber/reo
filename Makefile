@@ -5,6 +5,8 @@ FRAMEWORK_PATH := $(WHISPER_CPP_DIR)/build-apple/whisper.xcframework
 LOCAL_DERIVED_DATA := $(CURDIR)/.local-build
 LOCAL_CODESIGN_IDENTITY ?=
 RUN_APP_NAME ?= reo
+# Extra copy of each local build (e.g. a synced folder); skipped when the folder is missing.
+EXTRA_APP_COPY_DIR ?= $(HOME)/Library/CloudStorage/Nextcloud-fx.stillworks.de-DanielScherber/Apps
 
 .PHONY: all clean whisper setup build local check healthcheck help dev run release release-setup
 
@@ -90,6 +92,11 @@ local: check setup
 		rm -rf "$$HOME/Downloads/reo.app"; \
 		ditto "$$APP_PATH" "$$HOME/Downloads/reo.app"; \
 		xattr -cr "$$HOME/Downloads/reo.app"; \
+		if [ -d "$(EXTRA_APP_COPY_DIR)" ]; then \
+			rm -rf "$(EXTRA_APP_COPY_DIR)/reo.app"; \
+			ditto "$$APP_PATH" "$(EXTRA_APP_COPY_DIR)/reo.app"; \
+			echo "Also copied to $(EXTRA_APP_COPY_DIR)/reo.app"; \
+		fi; \
 		echo ""; \
 		echo "Build complete! App saved to: ~/Downloads/reo.app"; \
 		echo "Run with: open ~/Downloads/reo.app"; \
