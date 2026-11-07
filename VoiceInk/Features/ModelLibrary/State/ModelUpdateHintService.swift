@@ -14,15 +14,6 @@ enum ModelUpdateHintService {
     private static let repoPage = URL(string: "https://huggingface.co/ggerganov/whisper.cpp/tree/main")!
     private static let logger = Logger(subsystem: "de.stillworks.reo", category: "ModelUpdateHints")
 
-    /// Pure diff: first run only records a baseline, later runs report names not seen before.
-    nonisolated static func diff(remote: [String], known: [String]?) -> (new: [String], known: [String]) {
-        let models = remote.filter { $0.hasSuffix(".bin") }
-        guard let known else { return ([], models.sorted()) }
-        let seen = Set(known)
-        let new = models.filter { !seen.contains($0) }.sorted()
-        return (new, Array(seen.union(models)).sorted())
-    }
-
     static func checkIfDue(defaults: UserDefaults = .standard) {
         let last = defaults.object(forKey: lastCheckKey) as? Date ?? .distantPast
         guard Date().timeIntervalSince(last) > checkInterval else { return }
@@ -35,7 +26,7 @@ enum ModelUpdateHintService {
             do {
                 let (data, _) = try await URLSession.shared.data(from: repoAPI)
                 let remote = try JSONDecoder().decode(Repo.self, from: data).siblings.map(\.rfilename)
-                let result = diff(remote: remote, known: defaults.stringArray(forKey: knownKey))
+                let result = ReoLogic.newModels(remote: remote, known: defaults.stringArray(forKey: knownKey))
                 defaults.set(result.known, forKey: knownKey)
                 defaults.set(Date(), forKey: lastCheckKey)
                 guard !result.new.isEmpty else { return }

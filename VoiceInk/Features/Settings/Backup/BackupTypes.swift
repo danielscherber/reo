@@ -122,10 +122,12 @@ struct BackupFile: Codable {
     let generalSettings: GeneralBackup?
     let customEmojis: [String]?
     let customCloudModels: [CustomModelBackup]?
+    /// reo-only display and audio settings (pill, boost, live text); unknown to upstream VoiceInk.
+    let reoSettings: [String: Double]?
 
     private enum CodingKeys: String, CodingKey {
         case version, customPrompts, modeConfigs, modeShortcuts, vocabularyWords, wordReplacements, generalSettings,
-            customEmojis, customCloudModels
+            customEmojis, customCloudModels, reoSettings
         case legacyModeConfigs = "powerModeConfigs"
         case legacyModeShortcuts = "powerModeShortcuts"
     }
@@ -133,7 +135,8 @@ struct BackupFile: Codable {
     init(
         version: String, customPrompts: [CustomPrompt], modeConfigs: [ModeConfig],
         modeShortcuts: [String: ShortcutBackup]?, vocabularyWords: [WordBackup]?, wordReplacements: [String: String]?,
-        generalSettings: GeneralBackup?, customEmojis: [String]?, customCloudModels: [CustomModelBackup]?
+        generalSettings: GeneralBackup?, customEmojis: [String]?, customCloudModels: [CustomModelBackup]?,
+        reoSettings: [String: Double]? = nil
     ) {
         self.version = version
         self.customPrompts = customPrompts
@@ -144,6 +147,7 @@ struct BackupFile: Codable {
         self.generalSettings = generalSettings
         self.customEmojis = customEmojis
         self.customCloudModels = customCloudModels
+        self.reoSettings = reoSettings
     }
 
     init(from decoder: Decoder) throws {
@@ -162,6 +166,7 @@ struct BackupFile: Codable {
         generalSettings = try container.decodeIfPresent(GeneralBackup.self, forKey: .generalSettings)
         customEmojis = try container.decodeIfPresent([String].self, forKey: .customEmojis)
         customCloudModels = try container.decodeIfPresent([CustomModelBackup].self, forKey: .customCloudModels)
+        reoSettings = try container.decodeIfPresent([String: Double].self, forKey: .reoSettings)
     }
 
     func encode(to encoder: Encoder) throws {
@@ -175,5 +180,28 @@ struct BackupFile: Codable {
         try container.encodeIfPresent(generalSettings, forKey: .generalSettings)
         try container.encodeIfPresent(customEmojis, forKey: .customEmojis)
         try container.encodeIfPresent(customCloudModels, forKey: .customCloudModels)
+        try container.encodeIfPresent(reoSettings, forKey: .reoSettings)
+    }
+
+    /// Settings added by reo that travel with backups and folder sync. The model folder stays per Mac.
+    enum ReoSettings {
+        private static let boolKeys = [
+            RecorderDisplaySettingsKeys.minimalRecorder, CursorGhostTextController.enabledKey,
+        ]
+        private static let doubleKeys = [
+            RecorderDisplaySettingsKeys.minimalRecorderScale, CoreAudioRecorder.inputGainDBKey,
+        ]
+
+        static func current(_ defaults: UserDefaults = .standard) -> [String: Double] {
+            var values: [String: Double] = [:]
+            for key in boolKeys { values[key] = defaults.bool(forKey: key) ? 1 : 0 }
+            for key in doubleKeys { values[key] = defaults.double(forKey: key) }
+            return values
+        }
+
+        static func apply(_ values: [String: Double], to defaults: UserDefaults = .standard) {
+            for key in boolKeys { if let value = values[key] { defaults.set(value != 0, forKey: key) } }
+            for key in doubleKeys { if let value = values[key] { defaults.set(value, forKey: key) } }
+        }
     }
 }

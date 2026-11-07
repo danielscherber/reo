@@ -72,6 +72,8 @@ final class CursorGhostTextController {
     /// Caret rectangle in Accessibility (top-left origin) screen coordinates, if the focused app reports one.
     private static func caretRect() -> CGRect? {
         let system = AXUIElementCreateSystemWide()
+        // Runs on the main thread at recording start; a hung target app must not freeze reo.
+        AXUIElementSetMessagingTimeout(system, 0.25)
         var focused: CFTypeRef?
         guard AXUIElementCopyAttributeValue(system, kAXFocusedUIElementAttribute as CFString, &focused) == .success,
             let focused, CFGetTypeID(focused) == AXUIElementGetTypeID()

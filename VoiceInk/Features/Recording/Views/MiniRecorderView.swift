@@ -75,30 +75,45 @@ struct MiniRecorderView<S: RecorderStateProvider & ObservableObject>: View {
         .frame(height: controlBarHeight)
     }
 
+    private var isProcessing: Bool {
+        stateProvider.recordingState == .transcribing || stateProvider.recordingState == .enhancing
+    }
+
+    @ViewBuilder
+    private var minimalContent: some View {
+        if isProcessing {
+            // Wordless and large enough to read; the stacked label+dots version shrinks to tiny text here.
+            ProgressAnimation(color: .white, animationSpeed: 0.2)
+                .scaleEffect(2)
+                .transition(.opacity)
+        } else {
+            RecorderStatusDisplay(
+                currentState: stateProvider.recordingState,
+                audioMeterProvider: recorder.audioMeterSnapshot
+            )
+        }
+    }
+
+    private var minimalAccessibilityLabel: Text {
+        stateProvider.recordingState == .recording ? Text("Stop Recording") : Text("Start Recording")
+    }
+
     // Waveform-only pill; tapping it toggles recording.
     private var minimalBar: some View {
-        let isProcessing = stateProvider.recordingState == .transcribing
-            || stateProvider.recordingState == .enhancing
-        return Group {
-            if isProcessing {
-                // Wordless and large enough to read; the stacked label+dots version shrinks to tiny text here.
-                ProgressAnimation(color: .white, animationSpeed: 0.2)
-                    .scaleEffect(2)
-                    .transition(.opacity)
-            } else {
-                RecorderStatusDisplay(
-                    currentState: stateProvider.recordingState,
-                    audioMeterProvider: recorder.audioMeterSnapshot
-                )
-            }
-        }
-        .animation(.easeInOut(duration: 0.2), value: isProcessing)
-        .padding(.horizontal, 16)
-        .frame(width: minimalWidth, height: minimalHeight)
-        .scaleEffect(minimalScale)
-        .frame(width: minimalWidth * minimalScale, height: minimalHeight * minimalScale)
-        .contentShape(Rectangle())
-        .onTapGesture(perform: onRecordButtonTapped)
+        let scaledWidth: CGFloat = minimalWidth * minimalScale
+        let scaledHeight: CGFloat = minimalHeight * minimalScale
+        return minimalContent
+            .animation(.easeInOut(duration: 0.2), value: isProcessing)
+            .padding(.horizontal, 16)
+            .frame(width: minimalWidth, height: minimalHeight)
+            .scaleEffect(minimalScale)
+            .frame(width: scaledWidth, height: scaledHeight)
+            .contentShape(Rectangle())
+            .onTapGesture(perform: onRecordButtonTapped)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(minimalAccessibilityLabel)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { onRecordButtonTapped() }
     }
 
     private var transcriptSection: some View {

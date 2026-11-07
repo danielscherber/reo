@@ -228,7 +228,8 @@ class ImportExportService {
             wordReplacements: exportedWordReplacements,
             generalSettings: generalSettingsToExport,
             customEmojis: emojiManager.customEmojis,
-            customCloudModels: customModels
+            customCloudModels: customModels,
+            reoSettings: BackupFile.ReoSettings.current()
         )
     }
 

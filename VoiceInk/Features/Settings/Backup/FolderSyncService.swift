@@ -16,16 +16,6 @@ final class FolderSyncService {
     private static let lastSyncedHashKey = "SyncLastSyncedHash"
     private static let interval: TimeInterval = 60
 
-    enum Action: Equatable { case none, pull, push }
-
-    /// Newer file from another Mac wins; otherwise push when local content changed since the last sync.
-    nonisolated static func decide(
-        remoteDate: Date?, lastSeenRemoteDate: Date?, localHash: String, lastSyncedHash: String?
-    ) -> Action {
-        if let remoteDate, lastSeenRemoteDate.map({ remoteDate > $0 }) ?? true { return .pull }
-        return localHash == lastSyncedHash ? .none : .push
-    }
-
     private struct Dependencies {
         let enhancementService: AIEnhancementService
         let recordingShortcutManager: RecordingShortcutManager
@@ -76,7 +66,7 @@ final class FolderSyncService {
 
         do {
             let local = try await localSnapshot(deps)
-            let action = Self.decide(
+            let action = ReoLogic.syncAction(
                 remoteDate: remoteDate,
                 lastSeenRemoteDate: defaults.object(forKey: Self.lastSeenRemoteDateKey) as? Date,
                 localHash: Self.hash(local),
@@ -86,8 +76,10 @@ final class FolderSyncService {
             case .none:
                 return
             case .pull:
-                // iCloud may not have downloaded the file yet; a failed read just retries next tick.
-                let backup = try JSONDecoder().decode(BackupFile.self, from: Data(contentsOf: fileURL))
+                // Off the main thread: reading an iCloud/Nextcloud placeholder downloads it first.
+                // A failed read just retries next tick.
+                let data = try await Task.detached { try Data(contentsOf: fileURL) }.value
+                let backup = try JSONDecoder().decode(BackupFile.self, from: data)
                 try await BackupImporter.apply(
                     backup, categories: Set(BackupCategory.allCases),
                     enhancementService: deps.enhancementService,
@@ -101,9 +93,11 @@ final class FolderSyncService {
                 defaults.set(remoteDate, forKey: Self.lastSeenRemoteDateKey)
                 logger.info("Pulled settings from sync folder")
             case .push:
-                try FileManager.default.createDirectory(
-                    at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
-                try local.write(to: fileURL, options: .atomic)
+                try await Task.detached {
+                    try FileManager.default.createDirectory(
+                        at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+                    try local.write(to: fileURL, options: .atomic)
+                }.value
                 defaults.set(Self.hash(local), forKey: Self.lastSyncedHashKey)
                 defaults.set(Self.modificationDate(of: fileURL), forKey: Self.lastSeenRemoteDateKey)
                 logger.info("Pushed settings to sync folder")
@@ -124,7 +118,8 @@ final class FolderSyncService {
             modeShortcuts: backup.modeShortcuts,
             vocabularyWords: backup.vocabularyWords?.sorted { $0.word < $1.word },
             wordReplacements: backup.wordReplacements, generalSettings: backup.generalSettings,
-            customEmojis: backup.customEmojis, customCloudModels: backup.customCloudModels)
+            customEmojis: backup.customEmojis, customCloudModels: backup.customCloudModels,
+            reoSettings: backup.reoSettings)
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         return try encoder.encode(stable)

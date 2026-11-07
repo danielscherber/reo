@@ -62,17 +62,16 @@ final class GitHubStarPromptCoordinator: ObservableObject {
     func scheduleIfNeeded(modelContainer: ModelContainer) {
         guard !hasScheduled else { return }
         hasScheduled = true
-        #if LOCAL_BUILD
-            return
-        #endif
-        self.modelContainer = modelContainer
-        guard Self.shouldShow else { return }
+        #if !LOCAL_BUILD
+            self.modelContainer = modelContainer
+            guard Self.shouldShow else { return }
 
-        scheduleTask = Task { [weak self] in
-            try? await Task.sleep(nanoseconds: UInt64(Self.showDelaySeconds * 1_000_000_000))
-            guard !Task.isCancelled else { return }
-            await self?.evaluateAndPresent()
-        }
+            scheduleTask = Task { [weak self] in
+                try? await Task.sleep(nanoseconds: UInt64(Self.showDelaySeconds * 1_000_000_000))
+                guard !Task.isCancelled else { return }
+                await self?.evaluateAndPresent()
+            }
+        #endif
     }
 
     private func evaluateAndPresent() async {

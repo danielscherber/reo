@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 
 /// reo runs side by side with upstream VoiceInk, so it keeps its own data folder and defaults domain.
@@ -28,9 +29,12 @@ enum AppIdentity {
         defaults: UserDefaults = .standard,
         fileManager: FileManager = .default,
         legacyDefaults: [String: Any]? = UserDefaults.standard.persistentDomain(forName: legacySupportDirectoryName),
-        appSupport: URL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        appSupport: URL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0],
+        legacyAppIsRunning: Bool = !NSRunningApplication.runningApplications(
+            withBundleIdentifier: legacySupportDirectoryName).isEmpty
     ) {
-        guard !defaults.bool(forKey: migratedKey) else { return }
+        // A running VoiceInk may be mid-write; copying then could tear its database. Retry next launch.
+        guard !defaults.bool(forKey: migratedKey), !legacyAppIsRunning else { return }
 
         for (key, value) in legacyDefaults ?? [:] where defaults.object(forKey: key) == nil {
             defaults.set(value, forKey: key)

@@ -8,7 +8,7 @@ RUN_APP_NAME ?= reo
 # Zipped copy of each local build for a synced folder (sync clients choke on .app bundle contents); skipped when the folder is missing.
 EXTRA_APP_COPY_DIR ?= $(HOME)/Library/CloudStorage/Nextcloud-fx.stillworks.de-DanielScherber/Apps
 
-.PHONY: all clean whisper setup build local check healthcheck help dev run release release-setup
+.PHONY: all clean whisper setup build local check healthcheck help dev run release release-setup test-logic
 
 # Default target
 all: check build
@@ -108,6 +108,13 @@ local: check setup
 		echo "Error: Could not find built VoiceInk.app at $$APP_PATH"; \
 		exit 1; \
 	fi
+
+# Check reo's sync, migration and model-hint logic against the shipped sources
+test-logic:
+	@mkdir -p .local-build
+	@swiftc -o .local-build/reo-logic-tests VoiceInk/App/Configuration/AppIdentity.swift \
+		VoiceInk/App/Configuration/ReoLogic.swift Tests/reoLogic/main.swift
+	@.local-build/reo-logic-tests
 
 # Run application
 run:

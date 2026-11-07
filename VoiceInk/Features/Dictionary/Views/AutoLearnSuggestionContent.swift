@@ -122,6 +122,7 @@ struct AutoLearnSuggestionChip: View {
                     .strikethrough()
                     .foregroundStyle(.white.opacity(0.5))
                     .lineLimit(1)
+                    .frame(maxWidth: 160)
                 Image(systemName: "arrow.right")
                     .font(.system(size: 9, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.5))
@@ -131,6 +132,7 @@ struct AutoLearnSuggestionChip: View {
                 .fontWeight(.semibold)
                 .foregroundStyle(.white)
                 .lineLimit(1)
+                .frame(maxWidth: 200)
 
             if let errorMessage {
                 Image(systemName: "exclamationmark.triangle.fill")
@@ -167,7 +169,6 @@ struct AutoLearnSuggestionChip: View {
         .padding(.leading, 12)
         .padding(.trailing, 6)
         .padding(.vertical, 6)
-        .frame(maxWidth: 420)
         .background(Color.black.opacity(0.82), in: Capsule())
         .overlay(Capsule().strokeBorder(Color.white.opacity(0.12), lineWidth: 0.5))
         .fixedSize()

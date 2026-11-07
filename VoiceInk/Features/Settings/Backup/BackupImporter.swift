@@ -19,6 +19,7 @@ enum BackupImporter {
         }
 
         if categories.contains(.general) {
+            if let reoSettings = backup.reoSettings { BackupFile.ReoSettings.apply(reoSettings) }
             importGeneral(
                 backup.generalSettings,
                 recordingShortcutManager: recordingShortcutManager,
@@ -230,7 +231,8 @@ enum BackupImporter {
     private static func importDictionary(
         from backup: BackupFile, modelContext: ModelContext, mode: DictionaryImportMode
     ) async throws {
-        guard backup.vocabularyWords != nil || backup.wordReplacements != nil else {
+        // An empty dictionary exports as nil; in replace mode (sync) it must still clear the local one.
+        guard mode == .replace || backup.vocabularyWords != nil || backup.wordReplacements != nil else {
             print("No new dictionary entries were imported.")
             DictionaryService.cleanUpDictionaryContent(context: modelContext, source: "settings import")
             return
