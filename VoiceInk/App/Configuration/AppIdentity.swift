@@ -1,0 +1,37 @@
+import Foundation
+
+/// reo runs side by side with upstream VoiceInk, so it keeps its own data folder and defaults domain.
+enum AppIdentity {
+    static let supportDirectoryName = "de.stillworks.reo"
+    static let legacySupportDirectoryName = "com.prakashjoshipax.VoiceInk"
+
+    static var supportDirectory: URL {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent(supportDirectoryName, isDirectory: true)
+    }
+
+    private static let migratedKey = "ReoLegacyDataMigrated"
+
+    /// One-time copy of VoiceInk's settings and data. Copies only, so VoiceInk keeps working untouched.
+    /// Must run before anything reads UserDefaults or opens the data stores.
+    static func migrateLegacyDataIfNeeded(
+        defaults: UserDefaults = .standard,
+        fileManager: FileManager = .default,
+        legacyDefaults: [String: Any]? = UserDefaults.standard.persistentDomain(forName: legacySupportDirectoryName),
+        appSupport: URL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+    ) {
+        guard !defaults.bool(forKey: migratedKey) else { return }
+
+        for (key, value) in legacyDefaults ?? [:] where defaults.object(forKey: key) == nil {
+            defaults.set(value, forKey: key)
+        }
+
+        let legacy = appSupport.appendingPathComponent(legacySupportDirectoryName, isDirectory: true)
+        let target = appSupport.appendingPathComponent(supportDirectoryName, isDirectory: true)
+        if fileManager.fileExists(atPath: legacy.path), !fileManager.fileExists(atPath: target.path) {
+            try? fileManager.copyItem(at: legacy, to: target)
+        }
+
+        defaults.set(true, forKey: migratedKey)
+    }
+}
