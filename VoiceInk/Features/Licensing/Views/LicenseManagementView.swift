@@ -58,7 +58,7 @@ struct LicenseManagementView: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("This deactivates VoiceInk on this Mac and frees a device on your license.")
+            Text("This deactivates reo on this Mac and frees a device on your license.")
         }
         .onChange(of: licenseViewModel.hasVerifiedLicense) { _, _ in
             licenseKeyDraft = ""
@@ -540,13 +540,13 @@ private struct ReportFeedbackBottomPanel: View {
         ZStack(alignment: .topTrailing) {
             VStack(spacing: 20) {
                 VStack(spacing: 18) {
-                    Text("Thank you for using VoiceInk")
+                    Text("Thank you for using reo")
                         .font(.system(size: 24, weight: .semibold, design: .rounded))
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
 
                     Text(
-                        "Have feedback, a bug report, or something that feels off? Send a note with system information by email, or join Discord for community discussion. Every report helps make VoiceInk more reliable and easier to use."
+                        "Have feedback, a bug report, or something that feels off? Send a note with system information by email, or join Discord for community discussion. Every report helps make reo more reliable and easier to use."
                     )
                     .font(.callout)
                     .foregroundStyle(.secondary)
