@@ -60,6 +60,14 @@ check(!fm.fileExists(atPath: copied.path) && defaults.integer(forKey: "Shortcut"
 check(ReoLogic.meetingAppName(forBundleID: "com.microsoft.teams2") == "Teams", "Teams detected")
 check(ReoLogic.meetingAppName(forBundleID: "com.google.Chrome.helper") == "Chrome", "browser helper detected")
 check(ReoLogic.meetingAppName(forBundleID: "com.apple.Music") == nil, "non-meeting app ignored")
+check(ReoLogic.meetingAppName(forBundleID: "company.thebrowser.dia.helper") == "Dia", "Dia not mistaken for Arc")
+check(ReoLogic.isBrowser(bundleID: "com.apple.WebKit.GPU") && !ReoLogic.isBrowser(bundleID: "us.zoom.xos"),
+    "browser vs app")
+check(ReoLogic.meetingService(forURL: "https://teams.microsoft.com/v2/?meetingjoin=true") == "Teams",
+    "Teams in browser")
+check(ReoLogic.meetingService(forURL: "https://us02web.zoom.us/wc/join/123") == "Zoom", "Zoom web client subdomain")
+check(ReoLogic.meetingService(forURL: "https://notzoom.us.evil.com/") == nil, "lookalike host rejected")
+check(ReoLogic.meetingService(forURL: "https://www.youtube.com/") == nil, "other sites ignored")
 let micInput: [Float] = [0.5, 9, 0.25, 8]   // 2 interleaved mic channels
 var micOut = [Float](repeating: -1, count: 2)
 micInput.withUnsafeBufferPointer { i in micOut.withUnsafeMutableBufferPointer { o in
@@ -70,6 +78,8 @@ let start = Date(timeIntervalSince1970: 1_794_405_000)  // 2026-11-11 13:50 UTC
 check(ReoLogic.meetingFileName(start: start, appName: "Teams", track: "Mikrofon",
     timeZone: TimeZone(identifier: "Europe/Berlin")!) == "2026-11-11 14-50 Teams – Mikrofon.m4a",
     "file name in local time with track")
+check(ReoLogic.meetingFileName(start: start, appName: nil, timeZone: TimeZone(identifier: "Europe/Berlin")!)
+    == "2026-11-11 14-50 Meeting.m4a", "combined file name without app")
 check(ReoLogic.elapsedLabel(seconds: 65) == "01:05" && ReoLogic.elapsedLabel(seconds: 3725) == "1:02:05",
     "elapsed label")
 

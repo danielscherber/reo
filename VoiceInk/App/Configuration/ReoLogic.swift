@@ -28,10 +28,31 @@ enum ReoLogic {
     static let meetingApps: [(prefix: String, name: String)] = [
         ("com.microsoft.teams", "Teams"), ("us.zoom.", "Zoom"), ("com.cisco.webex", "Webex"),
         ("Cisco-Systems.Spark", "Webex"), ("com.apple.FaceTime", "FaceTime"), ("com.tinyspeck.slackmacgap", "Slack"),
-        ("com.hnc.Discord", "Discord"), ("com.google.Chrome", "Chrome"), ("com.apple.Safari", "Safari"),
-        ("com.apple.WebKit", "Safari"), ("company.thebrowser.", "Arc"), ("com.microsoft.edgemac", "Edge"),
-        ("org.mozilla.firefox", "Firefox"), ("com.brave.Browser", "Brave"),
+        ("com.hnc.Discord", "Discord"),
+    ] + browsers
+
+    /// Browsers by bundle id prefix; their meetings are named from the front tab's URL when possible.
+    static let browsers: [(prefix: String, name: String)] = [
+        ("com.google.Chrome", "Chrome"), ("com.apple.Safari", "Safari"), ("com.apple.WebKit", "Safari"),
+        ("company.thebrowser.dia", "Dia"), ("company.thebrowser.", "Arc"), ("com.microsoft.edgemac", "Edge"),
+        ("org.mozilla.firefox", "Firefox"), ("com.brave.Browser", "Brave"), ("ai.perplexity.comet", "Comet"),
+        ("com.operasoftware.Opera", "Opera"), ("com.vivaldi.Vivaldi", "Vivaldi"), ("com.kagi.kagimacOS", "Orion"),
     ]
+
+    static func isBrowser(bundleID: String) -> Bool {
+        browsers.contains { bundleID.hasPrefix($0.prefix) }
+    }
+
+    /// Names a browser meeting from its tab URL, e.g. "https://teams.microsoft.com/v2/..." -> "Teams".
+    static func meetingService(forURL url: String) -> String? {
+        guard let host = URL(string: url)?.host?.lowercased() else { return nil }
+        let services: [(suffix: String, name: String)] = [
+            ("teams.microsoft.com", "Teams"), ("teams.live.com", "Teams"), ("teams.cloud.microsoft", "Teams"),
+            ("meet.google.com", "Google Meet"), ("zoom.us", "Zoom"), ("webex.com", "Webex"),
+            ("meet.jit.si", "Jitsi"), ("whereby.com", "Whereby"),
+        ]
+        return services.first { host == $0.suffix || host.hasSuffix("." + $0.suffix) }?.name
+    }
 
     static func meetingAppName(forBundleID bundleID: String) -> String? {
         meetingApps.first { bundleID.hasPrefix($0.prefix) }?.name
@@ -46,15 +67,16 @@ enum ReoLogic {
         for frame in 0..<frames { output[frame] = input[frame * channels + channel] }
     }
 
-    /// One file per track, e.g. "2026-11-11 14-50 Teams – Microphone.m4a", so tracks sort together.
-    static func meetingFileName(start: Date, appName: String?, track: String, timeZone: TimeZone = .current)
+    /// "2026-11-11 14-50 Teams.m4a" for the combined file; a track suffix names the per-track recording files.
+    static func meetingFileName(start: Date, appName: String?, track: String? = nil, timeZone: TimeZone = .current)
         -> String
     {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = timeZone
         formatter.dateFormat = "yyyy-MM-dd HH-mm"
-        return "\(formatter.string(from: start)) \(appName ?? "Meeting") – \(track).m4a"
+        let base = "\(formatter.string(from: start)) \(appName ?? "Meeting")"
+        return track.map { "\(base) – \($0).m4a" } ?? "\(base).m4a"
     }
 
     static func elapsedLabel(seconds: Int) -> String {

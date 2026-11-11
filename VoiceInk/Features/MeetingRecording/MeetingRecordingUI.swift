@@ -2,6 +2,7 @@ import AppKit
 import Combine
 import CoreAudio
 import SwiftUI
+import os
 
 /// Watches for meeting apps using the microphone and offers to record the meeting audio.
 @MainActor
@@ -11,6 +12,8 @@ final class MeetingDetector {
     private var timer: Timer?
     /// Apps already offered during their current call; cleared once they stop using the microphone.
     private var offered: Set<String> = []
+    private var lastLoggedInputs: Set<String> = []
+    private let logger = Logger(subsystem: "de.stillworks.reo", category: "MeetingDetector")
 
     func start() {
         timer?.invalidate()
@@ -20,26 +23,56 @@ final class MeetingDetector {
     }
 
     private func poll() {
-        let active = Self.meetingAppsUsingMicrophone()
+        let inputs = Self.bundleIDsUsingMicrophone()
+        if inputs != lastLoggedInputs {
+            // Diagnosis aid: which processes really hold the mic (browsers capture in helper processes).
+            logger.info("Microphone in use by: \(inputs.sorted().joined(separator: ", "), privacy: .public)")
+            lastLoggedInputs = inputs
+        }
+        let active = Self.meetingApps(in: inputs)
         offered.formIntersection(active)
         guard MeetingRecorder.shared.state == .idle,
             let app = active.subtracting(offered).sorted().first
         else { return }
         offered.insert(app)
-        MeetingHintController.shared.show(appName: app)
+        Task {
+            let name = await Self.displayName(forApp: app, inputs: inputs)
+            guard MeetingRecorder.shared.state == .idle else { return }
+            MeetingHintController.shared.show(appName: name)
+        }
     }
 
-    /// Names of meeting apps whose processes currently capture microphone input (macOS 14.4+ process objects).
-    static func meetingAppsUsingMicrophone() -> Set<String> {
+    /// Best name for the current meeting: "Teams" for Teams in a browser tab, else the app or browser name.
+    static func currentMeetingName() async -> String? {
+        let inputs = bundleIDsUsingMicrophone()
+        guard let app = meetingApps(in: inputs).sorted().first else { return nil }
+        return await displayName(forApp: app, inputs: inputs)
+    }
+
+    private static func displayName(forApp app: String, inputs: Set<String>) async -> String {
+        // Browsers don't say which site uses the mic; the front tab's URL usually is the meeting.
+        guard let bundleID = inputs.first(where: { ReoLogic.meetingAppName(forBundleID: $0) == app }),
+            ReoLogic.isBrowser(bundleID: bundleID),
+            let browser = BrowserURLService.shared.browserType(forBundleID: bundleID),
+            let url = try? await BrowserURLService.shared.getCurrentURL(from: browser),
+            let service = ReoLogic.meetingService(forURL: url)
+        else { return app }
+        return service
+    }
+
+    private static func meetingApps(in bundleIDs: Set<String>) -> Set<String> {
+        Set(bundleIDs.compactMap(ReoLogic.meetingAppName(forBundleID:)))
+    }
+
+    /// Bundle ids of other processes currently capturing microphone input (macOS 14.4+ process objects).
+    static func bundleIDsUsingMicrophone() -> Set<String> {
         let ownBundleID = Bundle.main.bundleIdentifier ?? ""
-        var names: Set<String> = []
+        var ids: Set<String> = []
         for process in processObjects() where isRunningInput(process) {
-            guard let bundleID = bundleID(of: process), !bundleID.hasPrefix(ownBundleID),
-                let name = ReoLogic.meetingAppName(forBundleID: bundleID)
-            else { continue }
-            names.insert(name)
+            guard let bundleID = bundleID(of: process), !bundleID.hasPrefix(ownBundleID) else { continue }
+            ids.insert(bundleID)
         }
-        return names
+        return ids
     }
 
     private static func processObjects() -> [AudioObjectID] {
@@ -175,12 +208,19 @@ enum MeetingRecordingActions {
 
     static func stop() {
         MeetingStatusItem.shared.hide()
-        let urls = MeetingRecorder.shared.stop()
-        guard !urls.isEmpty else { return }
-        NotificationManager.shared.showNotification(
-            title: String(localized: "Meeting audio saved"), type: .success, duration: 6,
-            actionButton: (label: String(localized: "Show"),
-                action: { NSWorkspace.shared.activateFileViewerSelecting(urls) }))
+        let result = MeetingRecorder.shared.stop()
+        guard !result.tracks.isEmpty else { return }
+        Task {
+            let urls = if let output = result.output {
+                await MeetingRecorder.combine(tracks: result.tracks, into: output)
+            } else {
+                result.tracks
+            }
+            NotificationManager.shared.showNotification(
+                title: String(localized: "Meeting audio saved"), type: .success, duration: 6,
+                actionButton: (label: String(localized: "Show"),
+                    action: { NSWorkspace.shared.activateFileViewerSelecting(urls) }))
+        }
     }
 }
 
@@ -236,5 +276,13 @@ final class MeetingStatusItem: NSObject {
     @objc private func openFolder() {
         try? FileManager.default.createDirectory(at: MeetingRecorder.folder, withIntermediateDirectories: true)
         NSWorkspace.shared.open(MeetingRecorder.folder)
+    }
+}
+
+extension BrowserURLService {
+    /// Matches helper processes too, e.g. "com.google.Chrome.helper" -> Chrome.
+    func browserType(forBundleID bundleID: String) -> BrowserType? {
+        let id = bundleID.hasPrefix("com.apple.WebKit") ? "com.apple.Safari" : bundleID
+        return BrowserType.allCases.first { id.hasPrefix($0.bundleIdentifier) }
     }
 }

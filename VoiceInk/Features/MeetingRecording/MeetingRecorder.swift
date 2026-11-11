@@ -1,4 +1,5 @@
 import Atomics
+import AVFoundation
 import AudioToolbox
 import CoreAudio
 import Foundation
@@ -28,6 +29,8 @@ final class MeetingRecorder: ObservableObject {
     @Published private(set) var elapsedSeconds = 0
     private(set) var appName: String?
     private(set) var fileURLs: [URL] = []
+    /// Where the tracks get combined after stopping.
+    private var outputURL: URL?
 
     static let includeSystemAudioKey = "MeetingIncludeSystemAudio"
     static var includesSystemAudio: Bool {
@@ -71,16 +74,56 @@ final class MeetingRecorder: ObservableObject {
         state = pause ? .paused : .recording
     }
 
-    /// Stops and finalizes the file. Safe to call when idle; must run before quitting or the .m4a stays unreadable.
+    /// Stops and finalizes the track files. Safe to call when idle; must run before quitting or the .m4a files
+    /// stay unreadable.
     @discardableResult
-    func stop() -> [URL] {
-        guard state != .idle else { return [] }
-        let urls = fileURLs
+    func stop() -> (tracks: [URL], output: URL?) {
+        guard state != .idle else { return ([], nil) }
+        let result = (tracks: fileURLs, output: outputURL)
         teardown()
         state = .idle
         appName = nil
         fileURLs = []
-        return urls
+        outputURL = nil
+        return result
+    }
+
+    /// Packs the track files into one .m4a with one audio track each (no re-encoding). Track files are removed
+    /// only after the combined file exists, so a failure never loses audio. Returns the files to show.
+    nonisolated static func combine(tracks: [URL], into output: URL) async -> [URL] {
+        let fileManager = FileManager.default
+        var target = output
+        var counter = 2
+        // Two recordings started in the same minute of the same app: "… Teams 2.m4a".
+        while fileManager.fileExists(atPath: target.path) {
+            target = output.deletingLastPathComponent().appendingPathComponent(
+                "\(output.deletingPathExtension().lastPathComponent) \(counter).m4a")
+            counter += 1
+        }
+        do {
+            let composition = AVMutableComposition()
+            for url in tracks {
+                let asset = AVURLAsset(url: url)
+                guard let source = try await asset.loadTracks(withMediaType: .audio).first else { continue }
+                let duration = try await asset.load(.duration)
+                guard duration > .zero,
+                    let track = composition.addMutableTrack(withMediaType: .audio,
+                        preferredTrackID: kCMPersistentTrackID_Invalid)
+                else { continue }
+                try track.insertTimeRange(CMTimeRange(start: .zero, duration: duration), of: source, at: .zero)
+            }
+            guard !composition.tracks.isEmpty,
+                let export = AVAssetExportSession(asset: composition, presetName: AVAssetExportPresetPassthrough)
+            else { return tracks }
+            try await export.export(to: target, as: .m4a)
+            for url in tracks { try? fileManager.removeItem(at: url) }
+            return [target]
+        } catch {
+            Logger(subsystem: "de.stillworks.reo", category: "MeetingRecorder")
+                .error("Combining meeting tracks failed, keeping track files: \(error.localizedDescription)")
+            try? fileManager.removeItem(at: target)
+            return tracks
+        }
     }
 
     private func tick() {
@@ -127,6 +170,7 @@ final class MeetingRecorder: ObservableObject {
 
         try FileManager.default.createDirectory(at: Self.folder, withIntermediateDirectories: true)
         let start = Date()
+        outputURL = Self.folder.appendingPathComponent(ReoLogic.meetingFileName(start: start, appName: appName))
         let micURL = Self.folder.appendingPathComponent(ReoLogic.meetingFileName(
             start: start, appName: appName, track: String(localized: "Microphone")))
         let micFile = try createFile(at: micURL, channels: 1)

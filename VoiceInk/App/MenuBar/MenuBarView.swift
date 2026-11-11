@@ -55,8 +55,7 @@ struct MenuBarView: View {
                 if meetingRecorder.state == .idle {
                     // Works without a detected meeting; the app name only labels the file.
                     Button("Record Meeting Audio") {
-                        MeetingRecordingActions.start(
-                            appName: MeetingDetector.meetingAppsUsingMicrophone().sorted().first)
+                        Task { MeetingRecordingActions.start(appName: await MeetingDetector.currentMeetingName()) }
                     }
                 } else {
                     Button("Stop Meeting Recording") { MeetingRecordingActions.stop() }
