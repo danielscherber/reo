@@ -39080,6 +39080,136 @@
           }
         }
       }
+    },
+    "No microphone available for the meeting recording." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für die Meeting-Aufnahme ist kein Mikrofon verfügbar."
+          }
+        }
+      }
+    },
+    "Meeting recording failed (%@, %d)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meeting-Aufnahme fehlgeschlagen (%@, %d)."
+          }
+        }
+      }
+    },
+    "%@ meeting detected" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@-Meeting erkannt"
+          }
+        }
+      }
+    },
+    "Record Audio" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio aufnehmen"
+          }
+        }
+      }
+    },
+    "Only record with everyone's consent." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur mit Zustimmung aller Teilnehmenden aufnehmen."
+          }
+        }
+      }
+    },
+    "Meeting audio saved" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meeting-Audio gespeichert"
+          }
+        }
+      }
+    },
+    "Stop and Save" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stoppen und speichern"
+          }
+        }
+      }
+    },
+    "Open Meetings Folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meeting-Ordner öffnen"
+          }
+        }
+      }
+    },
+    "Meeting recording paused" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meeting-Aufnahme pausiert"
+          }
+        }
+      }
+    },
+    "Recording meeting" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meeting wird aufgenommen"
+          }
+        }
+      }
+    },
+    "Resume" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fortsetzen"
+          }
+        }
+      }
+    },
+    "Record Meeting Audio" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meeting-Audio aufnehmen"
+          }
+        }
+      }
+    },
+    "Stop Meeting Recording" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meeting-Aufnahme stoppen"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

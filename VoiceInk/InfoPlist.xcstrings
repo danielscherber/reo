@@ -250,6 +250,17 @@
           }
         }
       }
+    },
+    "NSAudioCaptureUsageDescription" : {
+      "comment" : "Privacy - Audio Capture Usage Description",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "reo nimmt den Ton deiner Meetings auf, wenn du eine Meeting-Aufnahme startest."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -8,6 +8,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         menuBarManager?.applyActivationPolicy()
         ModelUpdateHintService.checkIfDue()
+        MeetingDetector.shared.start()
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        // An unfinished .m4a has no index and can't be played, so finalize a running meeting recording.
+        MeetingRecorder.shared.stop()
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {

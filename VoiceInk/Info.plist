@@ -14,6 +14,8 @@
 	<true/>
 	<key>SUScheduledCheckInterval</key>
 	<integer>14400</integer>
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>reo records the audio of your meetings when you start a meeting recording.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>reo needs access to your microphone to record audio for transcription.</string>
 	<key>NSAppleEventsUsageDescription</key>

@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct MenuBarView: View {
+    @ObservedObject private var meetingRecorder = MeetingRecorder.shared
     @Environment(\.openWindow) private var openWindow
     @EnvironmentObject var engine: VoiceInkEngine
     @EnvironmentObject var recorderUIManager: RecorderUIManager
@@ -45,6 +46,14 @@ struct MenuBarView: View {
         Group {
             Button("Toggle Recorder") {
                 recorderUIManager.handleToggleRecorderPanelNotification()
+            }
+
+            Button(meetingRecorder.state == .idle ? "Record Meeting Audio" : "Stop Meeting Recording") {
+                if meetingRecorder.state == .idle {
+                    MeetingRecordingActions.start(appName: MeetingDetector.meetingAppsUsingMicrophone().sorted().first)
+                } else {
+                    MeetingRecordingActions.stop()
+                }
             }
 
             Divider()
