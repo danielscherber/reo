@@ -175,11 +175,12 @@ enum MeetingRecordingActions {
 
     static func stop() {
         MeetingStatusItem.shared.hide()
-        guard let url = MeetingRecorder.shared.stop() else { return }
+        let urls = MeetingRecorder.shared.stop()
+        guard !urls.isEmpty else { return }
         NotificationManager.shared.showNotification(
             title: String(localized: "Meeting audio saved"), type: .success, duration: 6,
             actionButton: (label: String(localized: "Show"),
-                action: { NSWorkspace.shared.activateFileViewerSelecting([url]) }))
+                action: { NSWorkspace.shared.activateFileViewerSelecting(urls) }))
     }
 }
 

@@ -60,24 +60,16 @@ check(!fm.fileExists(atPath: copied.path) && defaults.integer(forKey: "Shortcut"
 check(ReoLogic.meetingAppName(forBundleID: "com.microsoft.teams2") == "Teams", "Teams detected")
 check(ReoLogic.meetingAppName(forBundleID: "com.google.Chrome.helper") == "Chrome", "browser helper detected")
 check(ReoLogic.meetingAppName(forBundleID: "com.apple.Music") == nil, "non-meeting app ignored")
-let mic: [Float] = [0.5, 9, 0.25, 9]          // 2 mic channels, only the first is used
-let sys: [Float] = [0.2, 0.4, -0.2, -0.4]     // stereo system audio, mixed to mono
-var out = [Float](repeating: -1, count: 4)
-mic.withUnsafeBufferPointer { m in sys.withUnsafeBufferPointer { s in out.withUnsafeMutableBufferPointer { o in
-    ReoLogic.interleaveMeetingFrames(mic: m.baseAddress, micChannels: 2, system: s.baseAddress, systemChannels: 2,
-        frames: 2, into: o.baseAddress!)
-}}}
-check(abs(out[0] - 0.5) < 1e-6 && abs(out[1] - 0.3) < 1e-6 && abs(out[2] - 0.25) < 1e-6 && abs(out[3] + 0.3) < 1e-6,
-    "left = mic, right = mixed system audio")
-out = [-1, -1, -1, -1]
-out.withUnsafeMutableBufferPointer { o in
-    ReoLogic.interleaveMeetingFrames(mic: nil, micChannels: 1, system: nil, systemChannels: 0, frames: 2,
-        into: o.baseAddress!)
-}
-check(out == [0, 0, 0, 0], "missing input writes silence")
+let micInput: [Float] = [0.5, 9, 0.25, 8]   // 2 interleaved mic channels
+var micOut = [Float](repeating: -1, count: 2)
+micInput.withUnsafeBufferPointer { i in micOut.withUnsafeMutableBufferPointer { o in
+    ReoLogic.extractChannel(0, from: i.baseAddress!, channels: 2, frames: 2, into: o.baseAddress!)
+}}
+check(micOut == [0.5, 0.25], "voice track takes the first mic channel")
 let start = Date(timeIntervalSince1970: 1_794_405_000)  // 2026-11-11 13:50 UTC
-check(ReoLogic.meetingFileName(start: start, appName: "Teams", timeZone: TimeZone(identifier: "Europe/Berlin")!)
-    == "2026-11-11 14-50 Teams.m4a", "file name in local time")
+check(ReoLogic.meetingFileName(start: start, appName: "Teams", track: "Mikrofon",
+    timeZone: TimeZone(identifier: "Europe/Berlin")!) == "2026-11-11 14-50 Teams – Mikrofon.m4a",
+    "file name in local time with track")
 check(ReoLogic.elapsedLabel(seconds: 65) == "01:05" && ReoLogic.elapsedLabel(seconds: 3725) == "1:02:05",
     "elapsed label")
 

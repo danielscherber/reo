@@ -37,29 +37,24 @@ enum ReoLogic {
         meetingApps.first { bundleID.hasPrefix($0.prefix) }?.name
     }
 
-    /// Writes one stereo frame block: left = own microphone (first mic channel), right = everyone else
-    /// (system audio mixed to mono). Separate sides let a later transcript tell "me" from "others".
-    static func interleaveMeetingFrames(
-        mic: UnsafePointer<Float>?, micChannels: Int, system: UnsafePointer<Float>?, systemChannels: Int,
-        frames: Int, into output: UnsafeMutablePointer<Float>
+    /// Copies one channel out of an interleaved buffer (the first mic channel; multi-channel interfaces
+    /// would otherwise record silence or crosstalk into the voice track).
+    static func extractChannel(
+        _ channel: Int, from input: UnsafePointer<Float>, channels: Int, frames: Int,
+        into output: UnsafeMutablePointer<Float>
     ) {
-        for frame in 0..<frames {
-            output[frame * 2] = mic.map { $0[frame * micChannels] } ?? 0
-            var mixed: Float = 0
-            if let system, systemChannels > 0 {
-                for channel in 0..<systemChannels { mixed += system[frame * systemChannels + channel] }
-                mixed /= Float(systemChannels)
-            }
-            output[frame * 2 + 1] = mixed
-        }
+        for frame in 0..<frames { output[frame] = input[frame * channels + channel] }
     }
 
-    static func meetingFileName(start: Date, appName: String?, timeZone: TimeZone = .current) -> String {
+    /// One file per track, e.g. "2026-11-11 14-50 Teams – Microphone.m4a", so tracks sort together.
+    static func meetingFileName(start: Date, appName: String?, track: String, timeZone: TimeZone = .current)
+        -> String
+    {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = timeZone
         formatter.dateFormat = "yyyy-MM-dd HH-mm"
-        return "\(formatter.string(from: start)) \(appName ?? "Meeting").m4a"
+        return "\(formatter.string(from: start)) \(appName ?? "Meeting") – \(track).m4a"
     }
 
     static func elapsedLabel(seconds: Int) -> String {

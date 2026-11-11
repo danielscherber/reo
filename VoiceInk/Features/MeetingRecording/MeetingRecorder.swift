@@ -6,7 +6,8 @@ import os
 
 /// Records a meeting's audio: everything other apps play (a Core Audio process tap) plus the microphone.
 /// Both run through one private aggregate device, so they share a clock and stay in sync.
-/// Writes stereo AAC: left = own microphone, right = everyone else.
+/// Writes one AAC file per track (microphone, and system audio unless switched off), so they can be
+/// edited, muted or transcribed separately.
 @MainActor
 final class MeetingRecorder: ObservableObject {
     static let shared = MeetingRecorder()
@@ -26,7 +27,12 @@ final class MeetingRecorder: ObservableObject {
     @Published private(set) var state: State = .idle
     @Published private(set) var elapsedSeconds = 0
     private(set) var appName: String?
-    private(set) var fileURL: URL?
+    private(set) var fileURLs: [URL] = []
+
+    static let includeSystemAudioKey = "MeetingIncludeSystemAudio"
+    static var includesSystemAudio: Bool {
+        UserDefaults.standard.object(forKey: includeSystemAudioKey) as? Bool ?? true
+    }
 
     static var folder: URL {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -67,14 +73,14 @@ final class MeetingRecorder: ObservableObject {
 
     /// Stops and finalizes the file. Safe to call when idle; must run before quitting or the .m4a stays unreadable.
     @discardableResult
-    func stop() -> URL? {
-        guard state != .idle else { return nil }
-        let url = fileURL
+    func stop() -> [URL] {
+        guard state != .idle else { return [] }
+        let urls = fileURLs
         teardown()
         state = .idle
         appName = nil
-        fileURL = nil
-        return url
+        fileURLs = []
+        return urls
     }
 
     private func tick() {
@@ -89,16 +95,8 @@ final class MeetingRecorder: ObservableObject {
             let micUID = Self.deviceUID(micID)
         else { throw RecorderError.noMicrophone }
 
-        // Tap every process except reo itself, so dictation sounds don't land in the meeting file.
-        // shortcut: taps all other apps (music, notifications included); per-app taps break on helper processes.
-        let excluded = Self.ownProcessObject().map { [$0] } ?? []
-        let tap = CATapDescription(stereoGlobalTapButExcludeProcesses: excluded)
-        tap.uuid = UUID()
-        tap.name = "reo Meeting"
-        tap.isPrivate = true
-        try check(AudioHardwareCreateProcessTap(tap, &tapID), "create tap")
-
-        let aggregate: [String: Any] = [
+        let includeSystem = Self.includesSystemAudio
+        var aggregate: [String: Any] = [
             kAudioAggregateDeviceNameKey: "reo Meeting",
             kAudioAggregateDeviceUIDKey: UUID().uuidString,
             kAudioAggregateDeviceMainSubDeviceKey: micUID,
@@ -106,24 +104,49 @@ final class MeetingRecorder: ObservableObject {
             kAudioAggregateDeviceIsStackedKey: false,
             kAudioAggregateDeviceTapAutoStartKey: true,
             kAudioAggregateDeviceSubDeviceListKey: [[kAudioSubDeviceUIDKey: micUID]],
-            kAudioAggregateDeviceTapListKey: [
-                [kAudioSubTapUIDKey: tap.uuid.uuidString, kAudioSubTapDriftCompensationKey: true]
-            ],
         ]
+        if includeSystem {
+            // Tap every process except reo itself, so dictation sounds don't land in the recording.
+            // shortcut: taps all other apps (music, notifications included); per-app taps break on helper processes.
+            let excluded = Self.ownProcessObject().map { [$0] } ?? []
+            let tap = CATapDescription(stereoGlobalTapButExcludeProcesses: excluded)
+            tap.uuid = UUID()
+            tap.name = "reo Meeting"
+            tap.isPrivate = true
+            try check(AudioHardwareCreateProcessTap(tap, &tapID), "create tap")
+            aggregate[kAudioAggregateDeviceTapListKey] = [
+                [kAudioSubTapUIDKey: tap.uuid.uuidString, kAudioSubTapDriftCompensationKey: true]
+            ]
+        }
         try check(AudioHardwareCreateAggregateDevice(aggregate as CFDictionary, &aggregateID), "create device")
 
         sampleRate = Self.nominalSampleRate(aggregateID) ?? 48_000
-        // Sub-device (mic) streams come first, tap streams last.
+        // Sub-device (mic) streams come first, tap streams last (checked on hardware: [1, 2]).
         let channels = Self.inputChannelsPerBuffer(aggregateID)
-        guard channels.count >= 2 else { throw RecorderError.coreAudio("streams", -1) }
+        guard channels.count >= (includeSystem ? 2 : 1) else { throw RecorderError.coreAudio("streams", -1) }
 
         try FileManager.default.createDirectory(at: Self.folder, withIntermediateDirectories: true)
-        let url = Self.folder.appendingPathComponent(ReoLogic.meetingFileName(start: Date(), appName: appName))
-        let file = try createFile(at: url)
-        fileURL = url
+        let start = Date()
+        let micURL = Self.folder.appendingPathComponent(ReoLogic.meetingFileName(
+            start: start, appName: appName, track: String(localized: "Microphone")))
+        let micFile = try createFile(at: micURL, channels: 1)
+        fileURLs = [micURL]
+        var systemFile: ExtAudioFileRef?
+        let systemChannels = includeSystem ? channels[channels.count - 1] : 0
+        if includeSystem {
+            let systemURL = Self.folder.appendingPathComponent(ReoLogic.meetingFileName(
+                start: start, appName: appName, track: String(localized: "System Audio")))
+            do {
+                systemFile = try createFile(at: systemURL, channels: systemChannels)
+            } catch {
+                ExtAudioFileDispose(micFile)
+                throw error
+            }
+            fileURLs.append(systemURL)
+        }
 
-        let io = IOState(file: file, micChannels: channels[0], systemBufferIndex: channels.count - 1,
-            systemChannels: channels[channels.count - 1])
+        let io = IOState(micFile: micFile, micChannels: channels[0], systemFile: systemFile,
+            systemBufferIndex: channels.count - 1, systemChannels: systemChannels)
         self.io = io
         try check(AudioDeviceCreateIOProcIDWithBlock(&ioProcID, aggregateID, ioQueue) { _, input, _, _, _ in
             io.process(input)
@@ -132,18 +155,20 @@ final class MeetingRecorder: ObservableObject {
         logger.info("Meeting recording started at \(self.sampleRate) Hz, channels \(channels)")
     }
 
-    private func createFile(at url: URL) throws -> ExtAudioFileRef {
+    private func createFile(at url: URL, channels: Int) throws -> ExtAudioFileRef {
+        let channels = UInt32(channels)
         var fileFormat = AudioStreamBasicDescription(
             mSampleRate: sampleRate, mFormatID: kAudioFormatMPEG4AAC, mFormatFlags: 0, mBytesPerPacket: 0,
-            mFramesPerPacket: 1024, mBytesPerFrame: 0, mChannelsPerFrame: 2, mBitsPerChannel: 0, mReserved: 0)
+            mFramesPerPacket: 1024, mBytesPerFrame: 0, mChannelsPerFrame: channels, mBitsPerChannel: 0, mReserved: 0)
         var file: ExtAudioFileRef?
         try check(ExtAudioFileCreateWithURL(url as CFURL, kAudioFileM4AType, &fileFormat, nil,
             AudioFileFlags.eraseFile.rawValue, &file), "create file")
         guard let file else { throw RecorderError.coreAudio("create file", -1) }
         var client = AudioStreamBasicDescription(
             mSampleRate: sampleRate, mFormatID: kAudioFormatLinearPCM,
-            mFormatFlags: kAudioFormatFlagIsFloat | kAudioFormatFlagIsPacked, mBytesPerPacket: 8,
-            mFramesPerPacket: 1, mBytesPerFrame: 8, mChannelsPerFrame: 2, mBitsPerChannel: 32, mReserved: 0)
+            mFormatFlags: kAudioFormatFlagIsFloat | kAudioFormatFlagIsPacked, mBytesPerPacket: 4 * channels,
+            mFramesPerPacket: 1, mBytesPerFrame: 4 * channels, mChannelsPerFrame: channels, mBitsPerChannel: 32,
+            mReserved: 0)
         try check(ExtAudioFileSetProperty(file, kExtAudioFileProperty_ClientDataFormat,
             UInt32(MemoryLayout<AudioStreamBasicDescription>.size), &client), "file format")
         // Primes the async writer so the first real write from the audio thread doesn't allocate.
@@ -162,8 +187,11 @@ final class MeetingRecorder: ObservableObject {
             AudioHardwareDestroyAggregateDevice(aggregateID)
         }
         if tapID != kAudioObjectUnknown { AudioHardwareDestroyProcessTap(tapID) }
-        // Disposing flushes pending async writes and finalizes the AAC file.
-        if let file = io?.file { ExtAudioFileDispose(file) }
+        // Disposing flushes pending async writes and finalizes the AAC files.
+        if let io {
+            ExtAudioFileDispose(io.micFile)
+            if let systemFile = io.systemFile { ExtAudioFileDispose(systemFile) }
+        }
         ioProcID = nil
         aggregateID = AudioObjectID(kAudioObjectUnknown)
         tapID = AudioObjectID(kAudioObjectUnknown)
@@ -223,46 +251,57 @@ final class MeetingRecorder: ObservableObject {
 
 /// Everything the realtime audio thread touches; preallocated so the callback never allocates or locks.
 private final class IOState: @unchecked Sendable {
-    let file: ExtAudioFileRef
+    let micFile: ExtAudioFileRef
+    let systemFile: ExtAudioFileRef?
     let paused = ManagedAtomic(false)
     let framesWritten = ManagedAtomic<Int>(0)
     private let micChannels: Int
     private let systemBufferIndex: Int
     private let systemChannels: Int
     private let capacity = 16_384
-    private let buffer: UnsafeMutablePointer<Float>
+    private let micBuffer: UnsafeMutablePointer<Float>
 
-    init(file: ExtAudioFileRef, micChannels: Int, systemBufferIndex: Int, systemChannels: Int) {
-        self.file = file
+    init(micFile: ExtAudioFileRef, micChannels: Int, systemFile: ExtAudioFileRef?, systemBufferIndex: Int,
+        systemChannels: Int) {
+        self.micFile = micFile
+        self.systemFile = systemFile
         self.micChannels = max(1, micChannels)
         self.systemBufferIndex = systemBufferIndex
         self.systemChannels = max(1, systemChannels)
-        buffer = .allocate(capacity: capacity * 2)
+        micBuffer = .allocate(capacity: capacity)
     }
 
-    deinit { buffer.deallocate() }
+    deinit { micBuffer.deallocate() }
 
     // shortcut: assumes Float32 interleaved IOProc buffers (the HAL default); add conversion if a device differs.
     func process(_ input: UnsafePointer<AudioBufferList>) {
         guard !paused.load(ordering: .relaxed) else { return }
         let buffers = UnsafeMutableAudioBufferListPointer(UnsafeMutablePointer(mutating: input))
-        guard buffers.count > systemBufferIndex else { return }
-        let mic = buffers[0], system = buffers[systemBufferIndex]
-        let micFrames = Int(mic.mDataByteSize) / (micChannels * 4)
-        let systemFrames = Int(system.mDataByteSize) / (systemChannels * 4)
-        let frames = min(max(micFrames, systemFrames), capacity)
+        guard let mic = buffers.first, let micData = mic.mData?.assumingMemoryBound(to: Float.self) else { return }
+        let frames = min(Int(mic.mDataByteSize) / (micChannels * 4), capacity)
         guard frames > 0 else { return }
 
-        ReoLogic.interleaveMeetingFrames(
-            mic: micFrames >= frames ? mic.mData?.assumingMemoryBound(to: Float.self) : nil,
-            micChannels: micChannels,
-            system: systemFrames >= frames ? system.mData?.assumingMemoryBound(to: Float.self) : nil,
-            systemChannels: systemChannels, frames: frames, into: buffer)
-
-        var list = AudioBufferList(mNumberBuffers: 1, mBuffers: AudioBuffer(
-            mNumberChannels: 2, mDataByteSize: UInt32(frames * 8), mData: buffer))
-        if ExtAudioFileWriteAsync(file, UInt32(frames), &list) == noErr {
-            framesWritten.wrappingIncrement(by: frames, ordering: .relaxed)
+        // Voice track: mono, first mic channel.
+        let voice: UnsafeMutablePointer<Float>
+        if micChannels == 1 {
+            voice = micData
+        } else {
+            ReoLogic.extractChannel(0, from: micData, channels: micChannels, frames: frames, into: micBuffer)
+            voice = micBuffer
         }
+        var micList = AudioBufferList(mNumberBuffers: 1, mBuffers: AudioBuffer(
+            mNumberChannels: 1, mDataByteSize: UInt32(frames * 4), mData: voice))
+        guard ExtAudioFileWriteAsync(micFile, UInt32(frames), &micList) == noErr else { return }
+        framesWritten.wrappingIncrement(by: frames, ordering: .relaxed)
+
+        // System track: written as delivered, same frame count thanks to the shared aggregate clock.
+        guard let systemFile, buffers.count > systemBufferIndex,
+            let systemData = buffers[systemBufferIndex].mData
+        else { return }
+        let systemFrames = min(Int(buffers[systemBufferIndex].mDataByteSize) / (systemChannels * 4), frames)
+        var systemList = AudioBufferList(mNumberBuffers: 1, mBuffers: AudioBuffer(
+            mNumberChannels: UInt32(systemChannels), mDataByteSize: UInt32(systemFrames * systemChannels * 4),
+            mData: systemData))
+        ExtAudioFileWriteAsync(systemFile, UInt32(systemFrames), &systemList)
     }
 }

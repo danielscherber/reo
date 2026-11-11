@@ -2,6 +2,7 @@ import SwiftUI
 
 struct MenuBarView: View {
     @ObservedObject private var meetingRecorder = MeetingRecorder.shared
+    @AppStorage(MeetingRecorder.includeSystemAudioKey) private var meetingIncludesSystemAudio = true
     @Environment(\.openWindow) private var openWindow
     @EnvironmentObject var engine: VoiceInkEngine
     @EnvironmentObject var recorderUIManager: RecorderUIManager
@@ -48,12 +49,20 @@ struct MenuBarView: View {
                 recorderUIManager.handleToggleRecorderPanelNotification()
             }
 
-            Button(meetingRecorder.state == .idle ? "Record Meeting Audio" : "Stop Meeting Recording") {
+            Divider()
+
+            Section("Meeting") {
                 if meetingRecorder.state == .idle {
-                    MeetingRecordingActions.start(appName: MeetingDetector.meetingAppsUsingMicrophone().sorted().first)
+                    // Works without a detected meeting; the app name only labels the file.
+                    Button("Record Meeting Audio") {
+                        MeetingRecordingActions.start(
+                            appName: MeetingDetector.meetingAppsUsingMicrophone().sorted().first)
+                    }
                 } else {
-                    MeetingRecordingActions.stop()
+                    Button("Stop Meeting Recording") { MeetingRecordingActions.stop() }
                 }
+                Toggle("Include System Audio", isOn: $meetingIncludesSystemAudio)
+                    .disabled(meetingRecorder.state != .idle)
             }
 
             Divider()
