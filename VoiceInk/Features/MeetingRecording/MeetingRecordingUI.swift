@@ -162,8 +162,11 @@ private struct MeetingHintView: View {
                 Image(systemName: "waveform.circle.fill").foregroundStyle(.white.opacity(0.8))
                 Text(String(format: String(localized: "%@ meeting detected"), appName))
                     .foregroundStyle(.white)
+                    .fixedSize()
                 Button(action: onRecord) {
+                    // Grow instead of wrapping: German labels are longer than the English ones.
                     Label("Record Audio", systemImage: "record.circle")
+                        .fixedSize()
                         .padding(.horizontal, 9)
                         .padding(.vertical, 3)
                         .background(.white.opacity(0.16), in: Capsule())
@@ -181,6 +184,7 @@ private struct MeetingHintView: View {
             Text("Only record with everyone's consent.")
                 .font(.system(size: 10))
                 .foregroundStyle(.white.opacity(0.55))
+                .fixedSize()
                 .padding(.leading, 26)
         }
         .font(.system(size: 12))
