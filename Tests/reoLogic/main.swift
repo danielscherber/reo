@@ -83,4 +83,28 @@ check(ReoLogic.meetingFileName(start: start, appName: nil, timeZone: TimeZone(id
 check(ReoLogic.elapsedLabel(seconds: 65) == "01:05" && ReoLogic.elapsedLabel(seconds: 3725) == "1:02:05",
     "elapsed label")
 
+
+// Meeting transcript building
+var signal = [Float](repeating: 0.0005, count: 16_000 * 6)            // quiet room
+for i in 16_000..<32_000 { signal[i] = Float(sin(Double(i) * 0.1)) * 0.3 }   // speech 1.0–2.0 s
+for i in 40_000..<48_000 { signal[i] = Float(sin(Double(i) * 0.1)) * 0.3 }   // speech 2.5–3.0 s (0.5 s pause)
+for i in 80_000..<81_600 { signal[i] = Float(sin(Double(i) * 0.1)) * 0.3 }   // 0.1 s click
+let segments = ReoLogic.speechSegments(signal, sampleRate: 16_000)
+check(segments.count == 1, "short pause stays in one segment, click ignored: \(segments)")
+check(abs(segments[0].lowerBound - 16_000) <= 320 && abs(segments[0].upperBound - 48_000) <= 320,
+    "segment bounds: \(segments)")
+var monologue = [Float](repeating: 0.0005, count: 16_000 * 70)
+for i in 16_000..<(16_000 * 61) { monologue[i] = Float(sin(Double(i) * 0.1)) * 0.3 }  // 60 s talking
+check(ReoLogic.speechSegments(monologue, sampleRate: 16_000).count == 3, "60 s monologue cut into 25 s pieces")
+let berlin = TimeZone(identifier: "Europe/Berlin")!
+let meetingStart = ReoLogic.meetingStart(fromFileName: "2026-11-12 08-00 Teams.m4a", timeZone: berlin)!
+let transcript = ReoLogic.meetingTranscript([
+    .init(offset: 754, speaker: "Ich", text: "Hallo zusammen."),
+    .init(offset: 761, speaker: "Andere", text: "Hi!"),
+    .init(offset: 758, speaker: "Ich", text: "Können wir starten?"),
+    .init(offset: 770, speaker: "Andere", text: ""),
+], start: meetingStart, timeZone: berlin)
+check(transcript == "[08:12:34] Ich: Hallo zusammen. Können wir starten?\n[08:12:41] Andere: Hi!",
+    "transcript lines: \(transcript)")
+check(ReoLogic.meetingStart(fromFileName: "notes.m4a") == nil, "no date in name")
 print("reo logic: all checks passed")

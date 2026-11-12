@@ -39240,6 +39240,86 @@
           }
         }
       }
+    },
+    "Me" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich"
+          }
+        }
+      }
+    },
+    "Others" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere"
+          }
+        }
+      }
+    },
+    "Meeting Folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meeting-Ordner"
+          }
+        }
+      }
+    },
+    "Transcribe Meetings Automatically" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meetings automatisch transkribieren"
+          }
+        }
+      }
+    },
+    "Transcription Mode" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transkriptions-Modus"
+          }
+        }
+      }
+    },
+    "Current Mode" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktueller Modus"
+          }
+        }
+      }
+    },
+    "Meetings" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meetings"
+          }
+        }
+      }
+    },
+    "Finished meeting recordings are added to Transcribe Audio. Transcripts show the time and who spoke: you (microphone) or the others (system audio)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fertige Meeting-Aufnahmen landen unter „Audio transkribieren“. Das Transkript zeigt Uhrzeit und wer gesprochen hat: du (Mikrofon) oder die anderen (Systemton)."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

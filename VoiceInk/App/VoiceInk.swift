@@ -165,6 +165,7 @@ struct VoiceInkApp: App {
         _menuBarManager = StateObject(wrappedValue: menuBarManager)
         menuBarManager.configure(engine: engine)
         CursorGhostTextController.shared.configure(engine: engine)
+        MeetingRecordingActions.configure(engine: engine, modelContext: resolvedContainer.mainContext)
 
         FolderSyncService.shared.configure(
             enhancementService: enhancementService, recordingShortcutManager: recordingShortcutManager,

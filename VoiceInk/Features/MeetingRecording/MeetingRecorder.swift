@@ -31,15 +31,27 @@ final class MeetingRecorder: ObservableObject {
     private(set) var fileURLs: [URL] = []
     /// Where the tracks get combined after stopping.
     private var outputURL: URL?
+    private var startDate: Date?
 
     static let includeSystemAudioKey = "MeetingIncludeSystemAudio"
     static var includesSystemAudio: Bool {
         UserDefaults.standard.object(forKey: includeSystemAudioKey) as? Bool ?? true
     }
 
-    static var folder: URL {
+    static let folderPathKey = "MeetingFolderPath"
+    static let autoTranscribeKey = "MeetingAutoTranscribe"
+    static let transcriptionModeKey = "MeetingTranscriptionModeID"
+
+    static var defaultFolder: URL {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("reo Meetings", isDirectory: true)
+    }
+
+    static var folder: URL {
+        if let path = UserDefaults.standard.string(forKey: folderPathKey), !path.isEmpty {
+            return URL(fileURLWithPath: path, isDirectory: true)
+        }
+        return defaultFolder
     }
 
     private var tapID = AudioObjectID(kAudioObjectUnknown)
@@ -77,20 +89,21 @@ final class MeetingRecorder: ObservableObject {
     /// Stops and finalizes the track files. Safe to call when idle; must run before quitting or the .m4a files
     /// stay unreadable.
     @discardableResult
-    func stop() -> (tracks: [URL], output: URL?) {
-        guard state != .idle else { return ([], nil) }
-        let result = (tracks: fileURLs, output: outputURL)
+    func stop() -> (tracks: [URL], output: URL?, start: Date?) {
+        guard state != .idle else { return ([], nil, nil) }
+        let result = (tracks: fileURLs, output: outputURL, start: startDate)
         teardown()
         state = .idle
         appName = nil
         fileURLs = []
         outputURL = nil
+        startDate = nil
         return result
     }
 
     /// Packs the track files into one .m4a with one audio track each (no re-encoding). Track files are removed
     /// only after the combined file exists, so a failure never loses audio. Returns the files to show.
-    nonisolated static func combine(tracks: [URL], into output: URL) async -> [URL] {
+    nonisolated static func combine(tracks: [URL], into output: URL, start: Date?) async -> [URL] {
         let fileManager = FileManager.default
         var target = output
         var counter = 2
@@ -115,6 +128,8 @@ final class MeetingRecorder: ObservableObject {
             guard !composition.tracks.isEmpty,
                 let export = AVAssetExportSession(asset: composition, presetName: AVAssetExportPresetPassthrough)
             else { return tracks }
+            // Exact start second, so transcripts can show real clock times.
+            if let start { export.metadata = [MeetingTranscriber.startDateMetadata(start)] }
             try await export.export(to: target, as: .m4a)
             for url in tracks { try? fileManager.removeItem(at: url) }
             return [target]
@@ -170,6 +185,7 @@ final class MeetingRecorder: ObservableObject {
 
         try FileManager.default.createDirectory(at: Self.folder, withIntermediateDirectories: true)
         let start = Date()
+        startDate = start
         outputURL = Self.folder.appendingPathComponent(ReoLogic.meetingFileName(start: start, appName: appName))
         let micURL = Self.folder.appendingPathComponent(ReoLogic.meetingFileName(
             start: start, appName: appName, track: String(localized: "Microphone")))

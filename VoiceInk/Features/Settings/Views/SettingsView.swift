@@ -29,6 +29,10 @@ struct SettingsView: View {
     @AppStorage(RecorderDisplaySettingsKeys.minimalRecorderScale) private var minimalRecorderScale = 1.0
     @AppStorage(AppIdentity.whisperModelsPathKey) private var whisperModelsPath = ""
     @AppStorage(FolderSyncService.folderPathKey) private var syncFolderPath = ""
+    @AppStorage(MeetingRecorder.folderPathKey) private var meetingFolderPath = ""
+    @AppStorage(MeetingRecorder.autoTranscribeKey) private var meetingAutoTranscribe = false
+    @AppStorage(MeetingRecorder.transcriptionModeKey) private var meetingModeID = ""
+    @ObservedObject private var meetingModeManager = ModeManager.shared
     @AppStorage(CursorGhostTextController.enabledKey) private var liveTextAtCursor = false
     @AppStorage(FinishAndSendSettings.key) private var finishAndSendKey = FinishAndSendKey.none.rawValue
     @State private var showResetOnboardingAlert = false
@@ -37,6 +41,17 @@ struct SettingsView: View {
     @State private var isImportingSettings = false
 
     @State private var isRestoreClipboardExpanded = false
+
+    private func chooseMeetingFolder() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.canCreateDirectories = true
+        panel.directoryURL = MeetingRecorder.folder
+        if panel.runModal() == .OK, let url = panel.url {
+            meetingFolderPath = url.path(percentEncoded: false)
+        }
+    }
 
     private func chooseSyncFolder() {
         let panel = NSOpenPanel()
@@ -390,6 +405,34 @@ struct SettingsView: View {
                 Text("Backup")
             } footer: {
                 Text("Export all settings, or choose specific categories when importing a backup.")
+            }
+
+            Section {
+                LabeledContent("Meeting Folder") {
+                    HStack {
+                        Text(MeetingRecorder.folder.path(percentEncoded: false))
+                            .lineLimit(1)
+                            .truncationMode(.head)
+                            .foregroundStyle(.secondary)
+                            .help(MeetingRecorder.folder.path(percentEncoded: false))
+                        Button("Choose…") { chooseMeetingFolder() }
+                        if !meetingFolderPath.isEmpty {
+                            Button("Default") { meetingFolderPath = "" }
+                        }
+                    }
+                }
+                Toggle("Transcribe Meetings Automatically", isOn: $meetingAutoTranscribe)
+                Picker("Transcription Mode", selection: $meetingModeID) {
+                    Text("Current Mode").tag("")
+                    ForEach(meetingModeManager.configurations) { mode in
+                        Text(mode.name).tag(mode.id.uuidString)
+                    }
+                }
+                .disabled(!meetingAutoTranscribe)
+            } header: {
+                Text("Meetings")
+            } footer: {
+                Text("Finished meeting recordings are added to Transcribe Audio. Transcripts show the time and who spoke: you (microphone) or the others (system audio).")
             }
 
             Section {

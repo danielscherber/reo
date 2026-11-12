@@ -1,6 +1,7 @@
 import AppKit
 import Combine
 import CoreAudio
+import SwiftData
 import SwiftUI
 import os
 
@@ -197,10 +198,36 @@ private struct MeetingHintView: View {
     }
 }
 
+extension MeetingRecordingActions {
+    /// Loads the recording into "Transcribe Audio"; starts right away when automatic transcription is on.
+    private static func enqueueForTranscription(_ urls: [URL]) {
+        let manager = AudioTranscriptionManager.shared
+        manager.addToQueue(urls: urls)
+        guard UserDefaults.standard.bool(forKey: MeetingRecorder.autoTranscribeKey),
+            let engine, let modelContext
+        else { return }
+        let modeManager = ModeManager.shared
+        let modeID = UserDefaults.standard.string(forKey: MeetingRecorder.transcriptionModeKey).flatMap(UUID.init)
+        guard let mode = modeID.flatMap(modeManager.getConfiguration(with:))
+            ?? modeManager.currentEffectiveConfiguration
+        else { return }
+        manager.startProcessing(modelContext: modelContext, engine: engine, mode: mode)
+    }
+}
+
 // MARK: - Menu bar item while recording
 
 @MainActor
 enum MeetingRecordingActions {
+    private static weak var engine: VoiceInkEngine?
+    private static var modelContext: ModelContext?
+
+    /// Gives finished recordings a way into the "Transcribe Audio" queue.
+    static func configure(engine: VoiceInkEngine, modelContext: ModelContext) {
+        self.engine = engine
+        self.modelContext = modelContext
+    }
+
     static func start(appName: String?) {
         do {
             try MeetingRecorder.shared.start(appName: appName)
@@ -216,10 +243,11 @@ enum MeetingRecordingActions {
         guard !result.tracks.isEmpty else { return }
         Task {
             let urls = if let output = result.output {
-                await MeetingRecorder.combine(tracks: result.tracks, into: output)
+                await MeetingRecorder.combine(tracks: result.tracks, into: output, start: result.start)
             } else {
                 result.tracks
             }
+            enqueueForTranscription(urls)
             NotificationManager.shared.showNotification(
                 title: String(localized: "Meeting audio saved"), type: .success, duration: 6,
                 actionButton: (label: String(localized: "Show"),

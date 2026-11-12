@@ -149,7 +149,11 @@ class AudioTranscriptionManager: ObservableObject {
             let accessing = item.url.startAccessingSecurityScopedResource()
             defer { if accessing { item.url.stopAccessingSecurityScopedResource() } }
 
-            let samples = try await audioProcessor.processAudioToSamples(item.url)
+            // reo meeting files carry two tracks; the default reader would only see the microphone.
+            let isMeeting = await MeetingTranscriber.isMeetingFile(item.url)
+            let samples = isMeeting
+                ? try await MeetingTranscriber.mixedSamples(of: item.url, processor: audioProcessor)
+                : try await audioProcessor.processAudioToSamples(item.url)
             try Task.checkCancellation()
 
             let audioAsset = AVURLAsset(url: item.url)
@@ -172,20 +176,35 @@ class AudioTranscriptionManager: ObservableObject {
             item.status = .processing(phase: .transcribing)
             let vocabulary = CustomVocabularyService.shared.loadSavedVocabulary(from: modelContext)
             let transcriptionStart = Date()
-            var text = try await serviceRegistry.transcribe(
-                audioURL: permanentURL,
-                model: currentModel,
-                context: transcriptionConfiguration.requestContext.withVocabulary(vocabulary)
-            )
+            let requestContext = transcriptionConfiguration.requestContext.withVocabulary(vocabulary)
+            var text: String
+            if isMeeting {
+                // Per speech segment, so each line gets its speaker and clock time. Filters run per piece
+                // because the output filter would strip the "[08:12:34]" time stamps.
+                let chunkURL = recordingsDirectory.appendingPathComponent("meeting_chunk_\(UUID().uuidString).wav")
+                defer { try? FileManager.default.removeItem(at: chunkURL) }
+                text = try await MeetingTranscriber.transcribe(item.url, processor: audioProcessor) { chunk in
+                    try self.audioProcessor.saveSamplesAsWav(samples: chunk, to: chunkURL)
+                    let piece = try await serviceRegistry.transcribe(
+                        audioURL: chunkURL, model: currentModel, context: requestContext)
+                    let filtered = TranscriptionOutputFilter.filter(piece, language: transcriptionConfiguration.language)
+                    return try await vocabulary.correctTranscription(
+                        filtered.trimmingCharacters(in: .whitespacesAndNewlines))
+                }
+            } else {
+                text = try await serviceRegistry.transcribe(
+                    audioURL: permanentURL, model: currentModel, context: requestContext)
+                text = TranscriptionOutputFilter.filter(text, language: transcriptionConfiguration.language)
+                text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+                text = try await vocabulary.correctTranscription(text)
+            }
             let transcriptionDuration = Date().timeIntervalSince(transcriptionStart)
-            text = TranscriptionOutputFilter.filter(text, language: transcriptionConfiguration.language)
-            text = text.trimmingCharacters(in: .whitespacesAndNewlines)
-            text = try await vocabulary.correctTranscription(text)
 
             let modeMetadata = transcriptionConfiguration.metadata
             let formattingConfiguration = ModeRuntimeResolver.transcriptionFormattingConfiguration(mode: mode)
 
-            if formattingConfiguration.isTextFormattingEnabled {
+            // Meeting transcripts are already one line per speaker turn; paragraph formatting would merge them.
+            if formattingConfiguration.isTextFormattingEnabled && !isMeeting {
                 text = ParagraphFormatter.format(text)
             }
 

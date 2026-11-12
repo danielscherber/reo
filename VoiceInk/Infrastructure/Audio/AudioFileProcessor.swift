@@ -130,13 +130,20 @@ class AudioProcessor {
         return allSamples
     }
 
-    private func readUsingAssetReader(_ url: URL) async throws -> [Float] {
+    /// 16 kHz mono samples of one audio track; reo meeting files keep the microphone and system audio apart.
+    func samples(ofTrack trackIndex: Int, in url: URL) async throws -> [Float] {
+        try await readUsingAssetReader(url, trackIndex: trackIndex)
+    }
+
+    private func readUsingAssetReader(_ url: URL, trackIndex: Int = 0) async throws -> [Float] {
         let asset = AVURLAsset(url: url)
         // Match the legacy behavior of processing one stream by using the
         // primary audio track rather than attempting to mix multiple tracks.
-        guard let track = try await asset.loadTracks(withMediaType: .audio).first else {
+        let tracks = try await asset.loadTracks(withMediaType: .audio)
+        guard tracks.indices.contains(trackIndex) else {
             throw AudioProcessingError.invalidAudioFile
         }
+        let track = tracks[trackIndex]
 
         let reader = try AVAssetReader(asset: asset)
         let outputSettings: [String: Any] = [

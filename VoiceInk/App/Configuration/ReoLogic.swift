@@ -83,4 +83,88 @@ enum ReoLogic {
         let h = seconds / 3600, m = seconds / 60 % 60, s = seconds % 60
         return h > 0 ? String(format: "%d:%02d:%02d", h, m, s) : String(format: "%02d:%02d", m, s)
     }
+
+    // MARK: - Meeting transcripts
+
+    /// Speech regions of a mono track as sample ranges. The threshold adapts to the track's own noise floor,
+    /// so a quiet microphone and loud system audio both work; short pauses stay inside one region.
+    static func speechSegments(
+        _ samples: [Float], sampleRate: Int, maxGap: Double = 0.8, minLength: Double = 0.4, maxLength: Double = 25
+    ) -> [Range<Int>] {
+        let frame = sampleRate / 50  // 20 ms
+        guard frame > 0, samples.count >= frame else { return [] }
+        let frameCount = samples.count / frame
+        var levels = [Float](repeating: 0, count: frameCount)
+        for f in 0..<frameCount {
+            var sum: Float = 0
+            for i in f * frame..<(f + 1) * frame { sum += samples[i] * samples[i] }
+            levels[f] = 10 * log10(max(sum / Float(frame), 1e-10))
+        }
+        let noiseFloor = levels.sorted()[frameCount / 10]
+        // Capped at -35 dBFS: a track that is nearly all speech must not mistake speech for its noise floor.
+        let threshold = min(max(noiseFloor + 12, -50), -35)
+
+        var regions: [Range<Int>] = []
+        var start: Int?
+        var lastVoiced = 0
+        let gapFrames = Int(maxGap * 50)
+        for f in 0..<frameCount {
+            if levels[f] >= threshold {
+                if start == nil { start = f }
+                lastVoiced = f
+            } else if let s = start, f - lastVoiced > gapFrames {
+                regions.append(s..<(lastVoiced + 1))
+                start = nil
+            }
+        }
+        if let s = start { regions.append(s..<(lastVoiced + 1)) }
+
+        let minFrames = Int(minLength * 50), maxFrames = Int(maxLength * 50)
+        var result: [Range<Int>] = []
+        for region in regions where region.count >= minFrames {
+            // Long monologues are cut into pieces the transcription models handle well.
+            var cursor = region.lowerBound
+            while cursor < region.upperBound {
+                let end = min(cursor + maxFrames, region.upperBound)
+                result.append((cursor * frame)..<min(end * frame, samples.count))
+                cursor = end
+            }
+        }
+        return result
+    }
+
+    struct MeetingTurn: Equatable {
+        let offset: TimeInterval
+        let speaker: String
+        let text: String
+    }
+
+    /// "[08:12:34] Ich: …" lines in time order; consecutive pieces of the same speaker become one line.
+    static func meetingTranscript(_ turns: [MeetingTurn], start: Date, timeZone: TimeZone = .current) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = timeZone
+        formatter.dateFormat = "HH:mm:ss"
+        var lines: [(offset: TimeInterval, speaker: String, text: String)] = []
+        for turn in turns.sorted(by: { $0.offset < $1.offset }) where !turn.text.isEmpty {
+            if let last = lines.last, last.speaker == turn.speaker {
+                lines[lines.count - 1].text += " " + turn.text
+            } else {
+                lines.append((turn.offset, turn.speaker, turn.text))
+            }
+        }
+        return lines.map { line in
+            "[\(formatter.string(from: start.addingTimeInterval(line.offset)))] \(line.speaker): \(line.text)"
+        }.joined(separator: "\n")
+    }
+
+    /// Start time from the file name when the file carries no metadata, e.g. "2026-11-11 14-50 Teams.m4a".
+    static func meetingStart(fromFileName name: String, timeZone: TimeZone = .current) -> Date? {
+        guard name.count >= 16 else { return nil }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = timeZone
+        formatter.dateFormat = "yyyy-MM-dd HH-mm"
+        return formatter.date(from: String(name.prefix(16)))
+    }
 }
