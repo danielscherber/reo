@@ -94,7 +94,7 @@ local: check setup
 		xattr -cr "$$HOME/Downloads/reo.app"; \
 		if [ -d "$(EXTRA_APP_COPY_DIR)" ]; then \
 			rm -f "$(EXTRA_APP_COPY_DIR)/reo.zip"; \
-			ditto -c -k --sequesterRsrc --keepParent "$$APP_PATH" "$(EXTRA_APP_COPY_DIR)/reo.zip"; \
+			ditto -c -k --sequesterRsrc --keepParent "$$HOME/Downloads/reo.app" "$(EXTRA_APP_COPY_DIR)/reo.zip"; \
 			echo "Also zipped to $(EXTRA_APP_COPY_DIR)/reo.zip"; \
 		fi; \
 		echo ""; \
