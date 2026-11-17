@@ -115,7 +115,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "reo muss mit Ihrem Browser interagieren, um die aktuelle Website zu erkennen und website-spezifische Konfigurationen anzuwenden."
+            "value" : "reo fragt deinen Browser nach der aktuellen Webseite, um Modi pro Webseite anzuwenden und Meetings im Browser zu erkennen."
           }
         },
         "en" : {
@@ -187,7 +187,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "reo benötigt Zugriff auf Ihr Mikrofon, um Audio für die Transkription aufzunehmen."
+            "value" : "reo braucht Zugriff auf dein Mikrofon, um deine Sprache aufzunehmen."
           }
         },
         "en" : {
@@ -222,7 +222,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "reo benötigt Zugriff auf die Bildschirmaufnahme, um Kontext von Ihrem Bildschirm für eine höhere Transkriptionsgenauigkeit zu erfassen."
+            "value" : "reo liest mit „Aufnahme von Bildschirm & Systemaudio“ Text auf deinem Bildschirm als Kontext für genauere Transkriptionen."
           }
         },
         "en" : {

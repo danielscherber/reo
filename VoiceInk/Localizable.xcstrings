@@ -4019,7 +4019,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bedienungshilfen"
+            "value" : "Gerätesteuerung und Datenzugriff"
           }
         },
         "fr" : {
@@ -4047,7 +4047,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kein Zugriff auf Bedienungshilfen"
+            "value" : "Keine Erlaubnis für „Gerätesteuerung und Datenzugriff“"
           }
         },
         "fr" : {
@@ -14082,7 +14082,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bedienungshilfen aktivieren"
+            "value" : "„Gerätesteuerung und Datenzugriff“ erlauben"
           }
         },
         "fr" : {
@@ -24030,7 +24030,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Einstellungen für Bedienungshilfen öffnen"
+            "value" : "Einstellungen für „Gerätesteuerung und Datenzugriff“ öffnen"
           }
         },
         "fr" : {
@@ -27013,7 +27013,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Remote-Desktop-Texteingabe konnte nicht gestartet werden. Prüfe den Bedienungshilfen-Zugriff und das Tastaturlayout."
+            "value" : "Die Remote-Desktop-Texteingabe konnte nicht gestartet werden. Prüfe „Gerätesteuerung und Datenzugriff“ und das Tastaturlayout."
           }
         },
         "fr" : {
@@ -28181,7 +28181,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "reo nach dem Aktivieren der Bildschirmaufnahme neu starten."
+            "value" : "reo nach dem Erlauben von „Aufnahme von Bildschirm & Systemaudio“ neu starten."
           }
         },
         "fr" : {
@@ -29132,7 +29132,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bildschirmaufnahme"
+            "value" : "Aufnahme von Bildschirm & Systemaudio"
           }
         },
         "fr" : {
@@ -37375,7 +37375,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "reo verwendet Bedienungshilfen, um Transkriptionen direkt in jede App einzugeben."
+            "value" : "reo nutzt „Gerätesteuerung und Datenzugriff“, um Transkriptionen direkt in jede App einzugeben."
           }
         },
         "fr" : {
@@ -39317,6 +39317,216 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fertige Meeting-Aufnahmen landen unter „Audio transkribieren“. Das Transkript zeigt Uhrzeit und wer gesprochen hat: du (Mikrofon) oder die anderen (Systemton)."
+          }
+        }
+      }
+    },
+    "Permissions" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berechtigungen"
+          }
+        }
+      }
+    },
+    "Open" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnen"
+          }
+        }
+      }
+    },
+    "System Settings → Privacy & Security. reo checks these automatically." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Systemeinstellungen → Datenschutz & Sicherheit. reo prüft das automatisch."
+          }
+        }
+      }
+    },
+    "Dictation and your side of meeting recordings" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diktieren und deine Seite bei Meeting-Aufnahmen"
+          }
+        }
+      }
+    },
+    "Device Control and Data Access" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerätesteuerung und Datenzugriff"
+          }
+        }
+      }
+    },
+    "Shortcuts, pasting text, reading the text cursor" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tastenkürzel, Text einfügen, Textcursor lesen"
+          }
+        }
+      }
+    },
+    "Screen & System Audio Recording" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufnahme von Bildschirm & Systemaudio"
+          }
+        }
+      }
+    },
+    "Screen text as context for modes" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildschirmtext als Kontext für Modi"
+          }
+        }
+      }
+    },
+    "System Audio Recording" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufnahme von Systemaudio"
+          }
+        }
+      }
+    },
+    "The others' voices in meeting recordings" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Stimmen der anderen bei Meeting-Aufnahmen"
+          }
+        }
+      }
+    },
+    "Asked at first meeting" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird beim ersten Meeting abgefragt"
+          }
+        }
+      }
+    },
+    "Automation" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automation"
+          }
+        }
+      }
+    },
+    "Reading the browser's web address" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Webadresse im Browser lesen"
+          }
+        }
+      }
+    },
+    "Not asked yet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nicht abgefragt"
+          }
+        }
+      }
+    },
+    "No browser open" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Browser geöffnet"
+          }
+        }
+      }
+    },
+    "Asked on first use" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird bei erster Nutzung abgefragt"
+          }
+        }
+      }
+    },
+    "Allowed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlaubt"
+          }
+        }
+      }
+    },
+    "Not allowed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht erlaubt"
+          }
+        }
+      }
+    },
+    "Drag" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ziehen"
+          }
+        }
+      }
+    },
+    "Drag reo into the list in System Settings" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "reo in die Liste in den Systemeinstellungen ziehen"
+          }
+        }
+      }
+    },
+    "reo app, drag into the list in System Settings" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "reo-App, in die Liste in den Systemeinstellungen ziehen"
           }
         }
       }

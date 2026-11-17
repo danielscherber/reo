@@ -80,6 +80,8 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
+            PermissionsSettingsSection()
+
             Section {
                 LabeledContent("Primary Shortcut") {
                     HStack(spacing: 8) {
