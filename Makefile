@@ -6,7 +6,7 @@ LOCAL_DERIVED_DATA := $(CURDIR)/.local-build
 # Two Apple Development certificates exist; pin the paid team one so permissions survive rebuilds.
 LOCAL_CODESIGN_IDENTITY ?= EEAFAADFFFEE7580FEBA7D49C8073BA7A4733E5F
 RUN_APP_NAME ?= reo
-# Zipped copy of each local build for a synced folder (sync clients choke on .app bundle contents); skipped when the folder is missing.
+# Zipped copy of each notarized build (make signed) for a synced folder; sync clients choke on .app bundle contents.
 EXTRA_APP_COPY_DIR ?= $(HOME)/Library/CloudStorage/Nextcloud-fx.stillworks.de-DanielScherber/Apps
 
 .PHONY: all clean whisper setup build local check healthcheck help dev run release release-setup test-logic signed
@@ -93,11 +93,7 @@ local: check setup
 		rm -rf "$$HOME/Downloads/reo.app"; \
 		ditto "$$APP_PATH" "$$HOME/Downloads/reo.app"; \
 		xattr -cr "$$HOME/Downloads/reo.app"; \
-		if [ -d "$(EXTRA_APP_COPY_DIR)" ]; then \
-			rm -f "$(EXTRA_APP_COPY_DIR)/reo.zip"; \
-			ditto -c -k --sequesterRsrc --keepParent "$$HOME/Downloads/reo.app" "$(EXTRA_APP_COPY_DIR)/reo.zip"; \
-			echo "Also zipped to $(EXTRA_APP_COPY_DIR)/reo.zip"; \
-		fi; \
+		echo "Dev build only: install and share notarized builds from 'make signed'."; \
 		echo ""; \
 		echo "Build complete! App saved to: ~/Downloads/reo.app"; \
 		echo "Run with: open ~/Downloads/reo.app"; \
