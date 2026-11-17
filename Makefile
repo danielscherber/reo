@@ -3,12 +3,13 @@ DEPS_DIR := $(HOME)/VoiceInk-Dependencies
 WHISPER_CPP_DIR := $(DEPS_DIR)/whisper.cpp
 FRAMEWORK_PATH := $(WHISPER_CPP_DIR)/build-apple/whisper.xcframework
 LOCAL_DERIVED_DATA := $(CURDIR)/.local-build
-LOCAL_CODESIGN_IDENTITY ?=
+# Two Apple Development certificates exist; pin the paid team one so permissions survive rebuilds.
+LOCAL_CODESIGN_IDENTITY ?= EEAFAADFFFEE7580FEBA7D49C8073BA7A4733E5F
 RUN_APP_NAME ?= reo
 # Zipped copy of each local build for a synced folder (sync clients choke on .app bundle contents); skipped when the folder is missing.
 EXTRA_APP_COPY_DIR ?= $(HOME)/Library/CloudStorage/Nextcloud-fx.stillworks.de-DanielScherber/Apps
 
-.PHONY: all clean whisper setup build local check healthcheck help dev run release release-setup test-logic
+.PHONY: all clean whisper setup build local check healthcheck help dev run release release-setup test-logic signed
 
 # Default target
 all: check build
@@ -108,6 +109,10 @@ local: check setup
 		echo "Error: Could not find built VoiceInk.app at $$APP_PATH"; \
 		exit 1; \
 	fi
+
+# reo signed with Developer ID and notarized by Apple (opens on any Mac without warnings)
+signed: check setup test-logic
+	@EXTRA_APP_COPY_DIR="$(EXTRA_APP_COPY_DIR)" ./scripts/reo-release.sh
 
 # Check reo's sync, migration and model-hint logic against the shipped sources
 test-logic:

@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Builds reo, signs it with Developer ID, has Apple notarize it, then puts it in ~/Downloads and,
+# zipped, in EXTRA_APP_COPY_DIR. Notarized apps open on any Mac without a Gatekeeper warning.
+# One-time setup: a "Developer ID Application" certificate in Xcode, then `make release-setup`.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+TEAM_ID="M4XAVU5WN2"
+NOTARY_PROFILE="${REO_NOTARY_PROFILE:-reo-Notarization}"
+EXTRA_APP_COPY_DIR="${EXTRA_APP_COPY_DIR:-}"
+OUT="$PWD/.local-build/release"
+ARCHIVE_ONLY="${ARCHIVE_ONLY:-0}"
+
+rm -rf "$OUT"
+mkdir -p "$OUT"
+
+echo "==> Archiving"
+# LOCAL_BUILD keeps reo free of VoiceInk's license gate and update feed.
+xcodebuild -project VoiceInk.xcodeproj -scheme VoiceInk -configuration Release \
+    -archivePath "$OUT/reo.xcarchive" \
+    DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic \
+    CODE_SIGN_ENTITLEMENTS="$PWD/VoiceInk/VoiceInk.local.entitlements" \
+    SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) LOCAL_BUILD' \
+    -allowProvisioningUpdates -skipPackagePluginValidation -skipMacroValidation \
+    archive > "$OUT/archive.log" 2>&1 || { tail -30 "$OUT/archive.log"; exit 1; }
+[[ "$ARCHIVE_ONLY" == 1 ]] && { echo "Archive ready: $OUT/reo.xcarchive"; exit 0; }
+
+echo "==> Exporting with Developer ID"
+xcodebuild -exportArchive -archivePath "$OUT/reo.xcarchive" -exportPath "$OUT/export" \
+    -exportOptionsPlist release/ExportOptions.plist -allowProvisioningUpdates > "$OUT/export.log" 2>&1 \
+    || { tail -30 "$OUT/export.log"; exit 1; }
+APP="$(find "$OUT/export" -maxdepth 1 -name '*.app' | head -1)"
+[[ -d "$APP" ]] || { echo "error: exported app not found" >&2; exit 1; }
+
+echo "==> Notarizing (takes a few minutes)"
+ditto -c -k --keepParent "$APP" "$OUT/notarize.zip"
+xcrun notarytool submit "$OUT/notarize.zip" --keychain-profile "$NOTARY_PROFILE" --wait
+xcrun stapler staple "$APP"
+spctl --assess --type execute --verbose "$APP"
+
+echo "==> Copying"
+rm -rf "$HOME/Downloads/reo.app"
+ditto "$APP" "$HOME/Downloads/reo.app"
+if [[ -n "$EXTRA_APP_COPY_DIR" && -d "$EXTRA_APP_COPY_DIR" ]]; then
+    rm -f "$EXTRA_APP_COPY_DIR/reo.zip"
+    ditto -c -k --sequesterRsrc --keepParent "$HOME/Downloads/reo.app" "$EXTRA_APP_COPY_DIR/reo.zip"
+    echo "Also zipped to $EXTRA_APP_COPY_DIR/reo.zip"
+fi
+echo "Done: ~/Downloads/reo.app (Developer ID, notarized)"

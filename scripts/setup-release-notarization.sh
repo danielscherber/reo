@@ -2,8 +2,8 @@
 
 set -euo pipefail
 
-PROFILE_NAME="${VOICEINK_NOTARY_PROFILE:-VoiceInk-Notarization}"
-TEAM_ID="V6J6A3VWY2"
+PROFILE_NAME="${VOICEINK_NOTARY_PROFILE:-reo-Notarization}"
+TEAM_ID="M4XAVU5WN2"
 
 printf 'Apple Developer Apple ID: '
 read -r APPLE_ID || true
