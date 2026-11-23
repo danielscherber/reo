@@ -33,6 +33,8 @@ class FluidAudioModelManager: ObservableObject {
         "parakeet-tdt-0.6b-v2": .v2,
         "parakeet-tdt-0.6b-v3": .v3,
         "parakeet-ultra": .ultra,
+        "parakeet-redux": .redux,
+        "phonon-2.5": .phonon25,
     ]
 
     private enum FluidAudioModelKind {
@@ -336,6 +338,10 @@ class FluidAudioModelManager: ObservableObject {
             return .parakeetV3
         case .ultra:
             return .parakeetUltra
+        case .redux:
+            return .parakeetRedux
+        case .phonon25:
+            return .phonon25
         default:
             return nil
         }

@@ -67,6 +67,29 @@ enum TranscriptionModelRegistry {
                 supportsStreaming: true,
                 supportedLanguages: LanguageDictionary.forProvider(isMultilingual: true, provider: .fluidAudio)
             ),
+            // reo: smaller multilingual V3 descendants that FluidAudio already supports.
+            FluidAudioModel(
+                name: "parakeet-redux",
+                displayName: "Parakeet Redux",
+                description: "Parakeet V3 re-trained by Moondream into a much smaller, faster model with the same languages",
+                size: "220 MB",
+                speed: 0.99,
+                accuracy: 0.93,
+                ramUsage: 0.5,
+                supportsStreaming: true,
+                supportedLanguages: LanguageDictionary.forProvider(isMultilingual: true, provider: .fluidAudio)
+            ),
+            FluidAudioModel(
+                name: "phonon-2.5",
+                displayName: "Phonon 2.5",
+                description: "Multilingual Parakeet V3 descendant by Fermion Research, compact and quantization-aware",
+                size: "290 MB",
+                speed: 0.99,
+                accuracy: 0.93,
+                ramUsage: 0.6,
+                supportsStreaming: true,
+                supportedLanguages: LanguageDictionary.forProvider(isMultilingual: true, provider: .fluidAudio)
+            ),
             FluidAudioModel(
                 name: "parakeet-unified-0.6b",
                 displayName: "Parakeet Unified",
