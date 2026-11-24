@@ -139,6 +139,7 @@ class FluidAudioTranscriptionService: TranscriptionService {
         }
 
         try await ensureModelsLoaded(for: version(for: model))
+        startLoadingCtcModels()
     }
 
     func transcribe(audioURL: URL, model: any TranscriptionModel, context: TranscriptionRequestContext) async throws
@@ -192,9 +193,11 @@ class FluidAudioTranscriptionService: TranscriptionService {
         )
         var decoderState = TdtDecoderState.make(decoderLayers: await asrManager.decoderLayerCount)
         let result: ASRResult
+        var transcribedSamples: [Float]?
         if UserDefaults.standard.bool(forKey: "IsVADEnabled") {
             let speechAudio = try await preparedSpeechAudio(from: audioURL)
             guard !speechAudio.isEmpty else { return "" }
+            transcribedSamples = speechAudio
             result = try await asrManager.transcribe(
                 speechAudio,
                 decoderState: &decoderState,
@@ -208,7 +211,55 @@ class FluidAudioTranscriptionService: TranscriptionService {
             )
         }
 
-        return result.text
+        return await boostedText(result, audioURL: audioURL, samples: transcribedSamples,
+            terms: context.vocabulary?.terms)
+    }
+
+    // MARK: - reo: Parakeet vocabulary boosting
+
+    static let vocabularyBoostKey = "ParakeetVocabularyBoost"
+    static var isVocabularyBoostEnabled: Bool {
+        UserDefaults.standard.object(forKey: vocabularyBoostKey) as? Bool ?? true
+    }
+
+    private var ctcModels: CtcModels?
+    private var ctcLoadingTask: Task<Void, Never>?
+    private var boostSession: (terms: [String], session: VocabularyBoostingSession)?
+
+    /// A small English CTC model listens to the same audio and confirms dictionary terms the transcript
+    /// misheard ("Cloud" → Claude, "Paypales" → Paperless). Measured on German test sentences with Parakeet
+    /// Ultra: fixes English-sounding terms, not German ones like Mittwald. Never blocks or fails a dictation.
+    private func boostedText(_ result: ASRResult, audioURL: URL, samples: [Float]?, terms: [String]?) async
+        -> String
+    {
+        guard Self.isVocabularyBoostEnabled, let terms, !terms.isEmpty,
+            let timings = result.tokenTimings, !timings.isEmpty
+        else { return result.text }
+        // First use downloads the CTC model (about 100 MB) in the background; boosting starts once it is there.
+        guard let ctcModels else {
+            startLoadingCtcModels()
+            return result.text
+        }
+        if boostSession?.terms != terms {
+            let vocabulary = CustomVocabularyContext(terms: terms.map { CustomVocabularyTerm(text: $0) })
+            guard let session = try? await VocabularyBoostingSession(vocabulary: vocabulary, ctcModels: ctcModels)
+            else { return result.text }
+            boostSession = (terms, session)
+        }
+        guard let session = boostSession?.session,
+            let audio = samples ?? (try? loadAudioSamples(from: audioURL)),
+            let output = await session.rescore(text: result.text, tokenTimings: timings, audioSamples: audio)
+        else { return result.text }
+        return output.text
+    }
+
+    func startLoadingCtcModels() {
+        guard Self.isVocabularyBoostEnabled, ctcModels == nil, ctcLoadingTask == nil else { return }
+        ctcLoadingTask = Task { [weak self] in
+            let models = try? await CtcModels.downloadAndLoad()
+            self?.ctcModels = models
+            self?.ctcLoadingTask = nil
+        }
     }
 
     private func loadAudioSamples(from audioURL: URL) throws -> [Float] {
@@ -290,6 +341,8 @@ class FluidAudioTranscriptionService: TranscriptionService {
     func releaseCachedModels() async {
         await cleanupLoadedManagers()
         cachedModels = nil
+        ctcModels = nil
+        boostSession = nil
     }
 
 }

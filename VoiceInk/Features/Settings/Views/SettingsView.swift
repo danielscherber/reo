@@ -29,6 +29,7 @@ struct SettingsView: View {
     @AppStorage(RecorderDisplaySettingsKeys.minimalRecorderScale) private var minimalRecorderScale = 1.0
     @AppStorage(AppIdentity.whisperModelsPathKey) private var whisperModelsPath = ""
     @AppStorage(AppIdentity.modelKeepLoadedKey) private var modelKeepLoadedMinutes = 15
+    @AppStorage(FluidAudioTranscriptionService.vocabularyBoostKey) private var parakeetVocabularyBoost = true
     @AppStorage(FolderSyncService.folderPathKey) private var syncFolderPath = ""
     @AppStorage(MeetingRecorder.folderPathKey) private var meetingFolderPath = ""
     @AppStorage(MeetingRecorder.autoTranscribeKey) private var meetingAutoTranscribe = false
@@ -367,6 +368,12 @@ struct SettingsView: View {
                     Text("15 minutes").tag(15)
                     Text("1 hour").tag(60)
                     Text("Always").tag(-1)
+                }
+                Toggle(isOn: $parakeetVocabularyBoost) {
+                    HStack(spacing: 4) {
+                        Text("Dictionary Boost for Parakeet")
+                        InfoTip("A small extra model (about 100 MB) checks your dictionary words against the audio and fixes misheard ones, e.g. Claude, Ollama, Paperless. Works best for English-sounding terms.")
+                    }
                 }
             } header: {
                 Text("Models")

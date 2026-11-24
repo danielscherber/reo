@@ -39620,6 +39620,26 @@
           }
         }
       }
+    },
+    "Dictionary Boost for Parakeet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wörterbuch-Boost für Parakeet"
+          }
+        }
+      }
+    },
+    "A small extra model (about 100 MB) checks your dictionary words against the audio and fixes misheard ones, e.g. Claude, Ollama, Paperless. Works best for English-sounding terms." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein kleines Zusatzmodell (rund 100 MB) prüft deine Wörterbuch-Begriffe am Ton und korrigiert falsch erkannte, z. B. Claude, Ollama, Paperless. Wirkt am besten bei englisch klingenden Begriffen."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"
