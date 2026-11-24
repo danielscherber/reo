@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Builds reo, signs it with Developer ID, has Apple notarize it, then puts it in ~/Downloads and,
 # zipped, in EXTRA_APP_COPY_DIR. Notarized apps open on any Mac without a Gatekeeper warning.
-# One-time setup: a "Developer ID Application" certificate in Xcode, then `make release-setup`.
+# One-time setup: a "Developer ID Application" certificate, then either an App Store Connect API key
+# (~/.config/reo/notary.env, preferred) or `make release-setup` (keychain profile).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -34,7 +35,19 @@ APP="$(find "$OUT/export" -maxdepth 1 -name '*.app' | head -1)"
 
 echo "==> Notarizing (takes a few minutes)"
 ditto -c -k --keepParent "$APP" "$OUT/notarize.zip"
-xcrun notarytool submit "$OUT/notarize.zip" --keychain-profile "$NOTARY_PROFILE" --wait
+# Preferred: an App Store Connect API key file, which can't vanish from the keychain like the profile did.
+# ~/.config/reo/notary.env holds NOTARY_KEY_ID and NOTARY_ISSUER; the key is ~/.appstoreconnect/private_keys/AuthKey_<id>.p8
+NOTARY_ENV="$HOME/.config/reo/notary.env"
+if [[ -f "$NOTARY_ENV" ]]; then
+    # shellcheck source=/dev/null
+    source "$NOTARY_ENV"
+    KEY_FILE="$HOME/.appstoreconnect/private_keys/AuthKey_${NOTARY_KEY_ID}.p8"
+    [[ -f "$KEY_FILE" ]] || { echo "error: $KEY_FILE not found" >&2; exit 1; }
+    xcrun notarytool submit "$OUT/notarize.zip" --key "$KEY_FILE" --key-id "$NOTARY_KEY_ID" \
+        --issuer "$NOTARY_ISSUER" --wait
+else
+    xcrun notarytool submit "$OUT/notarize.zip" --keychain-profile "$NOTARY_PROFILE" --wait
+fi
 xcrun stapler staple "$APP"
 spctl --assess --type execute --verbose "$APP"
 
