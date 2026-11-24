@@ -186,6 +186,67 @@ enum ReoLogic {
             return merged
         }
     }
+
+    // MARK: - Code terms spoken as separate words
+
+    /// Spoken separators that stand for "." "/" "_" "-" inside code names.
+    private static let spokenSeparators: Set<String> = [
+        "punkt", "dot", "point", "schrägstrich", "slash", "unterstrich", "underscore", "bindestrich", "dash", "minus",
+    ]
+
+    /// A dictionary term reads as code when it has inner capitals, digits or . / _ - (useAudioCapture,
+    /// MinimalRecorderView.swift, SwiftUI). Plain words like "Orca" stay with the phonetic matcher.
+    static func isCodeLikeTerm(_ term: String) -> Bool {
+        guard !term.contains(" "), term.count >= 3 else { return false }
+        let hasSeparator = term.contains { "._-/".contains($0) }
+        let innerCapital = term.dropFirst().contains { $0.isUppercase }
+        return hasSeparator || innerCapital || term.contains { $0.isNumber }
+    }
+
+    private static func matchKey(_ word: String) -> String {
+        String(word.lowercased().filter { $0.isLetter || $0.isNumber })
+    }
+
+    /// Joins words that spell a code term from the dictionary: "use audio capture" → useAudioCapture,
+    /// "minimal recorder view punkt swift" → MinimalRecorderView.swift. Only exact letter matches count,
+    /// so ordinary sentences are left alone. Inspired by Orca's dictation term spelling (MIT, stablyai/orca).
+    static func joiningCodeTerms(_ text: String, terms: [String]) -> String {
+        var byKey: [String: String] = [:]
+        for term in terms where isCodeLikeTerm(term) {
+            let key = matchKey(term)
+            if !key.isEmpty { byKey[key] = term }
+        }
+        guard !byKey.isEmpty else { return text }
+
+        let words = text.split(separator: " ", omittingEmptySubsequences: false).map(String.init)
+        var output: [String] = []
+        var index = 0
+        while index < words.count {
+            var matched = false
+            for length in stride(from: min(8, words.count - index), through: 1, by: -1) {
+                let span = words[index..<(index + length)]
+                let keys = span.map(matchKey)
+                // A term never starts or ends with a spoken separator ("punkt swift" alone is not a file).
+                guard let first = keys.first, let last = keys.last,
+                    !spokenSeparators.contains(first), !spokenSeparators.contains(last), !first.isEmpty
+                else { continue }
+                let key = keys.filter { !spokenSeparators.contains($0) }.joined()
+                guard let term = byKey[key] else { continue }
+                // Keep punctuation that followed the last spoken word ("…capture," → "useAudioCapture,").
+                let lastWord = span.last ?? ""
+                let trailing = String(lastWord.reversed().prefix { !$0.isLetter && !$0.isNumber }.reversed())
+                output.append(term + trailing)
+                index += length
+                matched = true
+                break
+            }
+            if !matched {
+                output.append(words[index])
+                index += 1
+            }
+        }
+        return output.joined(separator: " ")
+    }
 }
 
 /// The parts of a mode that depend on this Mac's hardware and installed models.

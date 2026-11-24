@@ -43,7 +43,9 @@ struct RecordingVocabulary: Sendable {
         let correction = Task.detached(priority: .userInitiated) {
             try Task.checkCancellation()
             let started = Date()
-            let output = PhoneticVocabularyMatcher(vocabulary: vocabulary).correct(text)
+            // reo: then join code terms spoken as words ("use audio capture" → useAudioCapture), for every model.
+            let output = ReoLogic.joiningCodeTerms(
+                PhoneticVocabularyMatcher(vocabulary: vocabulary).correct(text), terms: vocabulary)
             try Task.checkCancellation()
             Self.logger.debug(
                 "Phonetic correction changed=\(output != text, privacy: .public) terms=\(vocabulary.count, privacy: .public) elapsed=\(Date().timeIntervalSince(started), format: .fixed(precision: 3), privacy: .public)s"

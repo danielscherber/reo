@@ -286,4 +286,10 @@ class FluidAudioTranscriptionService: TranscriptionService {
         await cleanupLoadedManagers()
     }
 
+    /// reo: also drops the cached Parakeet models, which otherwise stay in memory for as long as reo runs.
+    func releaseCachedModels() async {
+        await cleanupLoadedManagers()
+        cachedModels = nil
+    }
+
 }

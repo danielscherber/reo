@@ -38951,16 +38951,6 @@
         }
       }
     },
-    "Point this at a folder with whisper.cpp .bin models (e.g. from another app) to reuse them instead of downloading copies. Restart reo after changing it." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wähle einen Ordner mit whisper.cpp-Modellen (.bin), z. B. von einer anderen App, um sie mitzunutzen statt Kopien zu laden. Nach einer Änderung reo neu starten."
-          }
-        }
-      }
-    },
     "New Whisper model available: %@" : {
       "localizations" : {
         "de" : {
@@ -39577,6 +39567,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple Intelligence ist nicht verfügbar."
+          }
+        }
+      }
+    },
+    "Keep Model Loaded" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modell geladen lassen"
+          }
+        }
+      }
+    },
+    "Release right away" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sofort freigeben"
+          }
+        }
+      }
+    },
+    "15 minutes" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "15 Minuten"
+          }
+        }
+      }
+    },
+    "Always" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Immer"
+          }
+        }
+      }
+    },
+    "Point this at a folder with whisper.cpp .bin models (e.g. from another app) to reuse them instead of downloading copies. Restart reo after changing it. A loaded model makes the next dictation start faster but uses memory; this setting stays on each Mac." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle einen Ordner mit whisper.cpp-Modellen (.bin), z. B. von einer anderen App, um sie mitzunutzen statt Kopien zu laden. Nach einer Änderung reo neu starten. Ein geladenes Modell startet das nächste Diktat schneller, belegt aber Arbeitsspeicher; diese Einstellung gilt nur für diesen Mac."
           }
         }
       }

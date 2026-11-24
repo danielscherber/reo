@@ -941,9 +941,32 @@ class VoiceInkEngine: NSObject, ObservableObject {
         activeRecordingStartID = nil
         activeRecordingUseCase = .newSession
         await finishRecorderSession()
+        await scheduleModelRelease()
+        logger.notice("cleanupResources: completed")
+    }
+
+    private var modelReleaseTask: Task<Void, Never>?
+
+    /// reo: keeps the model loaded for the chosen time after the last dictation, so the next one
+    /// starts without loading (about 0.6 s for Whisper Large V3 Turbo). Each dictation restarts the wait.
+    private func scheduleModelRelease() async {
+        modelReleaseTask?.cancel()
+        let minutes = AppIdentity.modelKeepLoadedMinutes
+        guard minutes != 0 else { return await releaseModels() }
+        guard minutes > 0 else { return }
+        modelReleaseTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(minutes * 60))
+            // Never pull the model away from a dictation that started in the meantime.
+            guard !Task.isCancelled, let self, self.recordingState == .idle else { return }
+            await self.releaseModels()
+        }
+    }
+
+    private func releaseModels() async {
+        logger.notice("Releasing transcription models")
         await whisperModelManager.cleanupResources()
         await serviceRegistry.cleanup()
-        logger.notice("cleanupResources: completed")
+        await serviceRegistry.fluidAudioTranscriptionService.releaseCachedModels()
     }
 
     // MARK: - Notification Handling

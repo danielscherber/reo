@@ -21,6 +21,13 @@ enum AppIdentity {
         return supportDirectory.appendingPathComponent("WhisperModels", isDirectory: true)
     }
 
+    /// Minutes a local model stays in memory after the last dictation: 0 releases it right away, -1 keeps it.
+    /// Per Mac (not synced): a Mac with little memory wants it short, a desktop wants it long.
+    static let modelKeepLoadedKey = "ModelKeepLoadedMinutes"
+    static var modelKeepLoadedMinutes: Int {
+        UserDefaults.standard.object(forKey: modelKeepLoadedKey) as? Int ?? 15
+    }
+
     private static let migratedKey = "ReoLegacyDataMigrated"
 
     /// One-time copy of VoiceInk's settings and data. Copies only, so VoiceInk keeps working untouched.

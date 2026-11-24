@@ -28,6 +28,7 @@ struct SettingsView: View {
     @AppStorage(RecorderDisplaySettingsKeys.minimalRecorder) private var minimalRecorder = true
     @AppStorage(RecorderDisplaySettingsKeys.minimalRecorderScale) private var minimalRecorderScale = 1.0
     @AppStorage(AppIdentity.whisperModelsPathKey) private var whisperModelsPath = ""
+    @AppStorage(AppIdentity.modelKeepLoadedKey) private var modelKeepLoadedMinutes = 15
     @AppStorage(FolderSyncService.folderPathKey) private var syncFolderPath = ""
     @AppStorage(MeetingRecorder.folderPathKey) private var meetingFolderPath = ""
     @AppStorage(MeetingRecorder.autoTranscribeKey) private var meetingAutoTranscribe = false
@@ -360,10 +361,17 @@ struct SettingsView: View {
                         }
                     }
                 }
+                Picker("Keep Model Loaded", selection: $modelKeepLoadedMinutes) {
+                    Text("Release right away").tag(0)
+                    Text("5 minutes").tag(5)
+                    Text("15 minutes").tag(15)
+                    Text("1 hour").tag(60)
+                    Text("Always").tag(-1)
+                }
             } header: {
                 Text("Models")
             } footer: {
-                Text("Point this at a folder with whisper.cpp .bin models (e.g. from another app) to reuse them instead of downloading copies. Restart reo after changing it.")
+                Text("Point this at a folder with whisper.cpp .bin models (e.g. from another app) to reuse them instead of downloading copies. Restart reo after changing it. A loaded model makes the next dictation start faster but uses memory; this setting stays on each Mac.")
             }
 
             Section {

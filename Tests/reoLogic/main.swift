@@ -139,4 +139,21 @@ check(merged[1].prompt == "agents" && merged[1].transcriptionModelName == "parak
 check(ReoLogic.keepingLocalModelChoices(incoming: remoteModes, local: [TestMode]())[0].aiProvider == "Ollama",
     "first sync without local modes takes the file as is")
 
+// Code terms spoken as separate words
+let codeTerms = ["useAudioCapture", "MinimalRecorderView.swift", "SwiftUI", "Localizable.xcstrings", "Orca", "App.swift"]
+check(ReoLogic.isCodeLikeTerm("useAudioCapture") && ReoLogic.isCodeLikeTerm("App.swift")
+    && !ReoLogic.isCodeLikeTerm("Orca") && !ReoLogic.isCodeLikeTerm("Mittwald"), "code-like detection")
+check(ReoLogic.joiningCodeTerms("Ruf use audio capture auf.", terms: codeTerms) == "Ruf useAudioCapture auf.",
+    "camelCase from spoken words")
+check(ReoLogic.joiningCodeTerms("Mach die Pille in minimal recorder view punkt swift größer", terms: codeTerms)
+    == "Mach die Pille in MinimalRecorderView.swift größer", "file name with spoken dot")
+check(ReoLogic.joiningCodeTerms("Ergänze localizable punkt xc strings, bitte.", terms: codeTerms)
+    == "Ergänze Localizable.xcstrings, bitte.", "trailing comma kept")
+check(ReoLogic.joiningCodeTerms("Das ist swift ui.", terms: codeTerms) == "Das ist SwiftUI.", "two words to SwiftUI")
+check(ReoLogic.joiningCodeTerms("Die orca app ist offen", terms: codeTerms) == "Die orca app ist offen",
+    "plain terms and normal words untouched")
+check(ReoLogic.joiningCodeTerms("Der Punkt ist wichtig", terms: codeTerms) == "Der Punkt ist wichtig",
+    "spoken separator alone stays a word")
+check(ReoLogic.joiningCodeTerms("in der app punkt swift", terms: codeTerms) == "in der App.swift", "short file name")
+
 print("reo logic: all checks passed")
