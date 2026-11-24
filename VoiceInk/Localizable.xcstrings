@@ -39021,16 +39021,6 @@
         }
       }
     },
-    "Keeps dictionary, modes, prompts and settings in sync across Macs through a file in this folder, e.g. in iCloud Drive. Pick the same folder on every Mac. History and API keys stay on each Mac." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hält Wörterbuch, Modi, Prompts und Einstellungen über eine Datei in diesem Ordner auf allen Macs synchron, z. B. in iCloud Drive. Wähle auf jedem Mac denselben Ordner. Verlauf und API-Schlüssel bleiben auf dem jeweiligen Mac."
-          }
-        }
-      }
-    },
     "Use for Sync" : {
       "localizations" : {
         "de" : {
@@ -39527,6 +39517,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "reo-App, in die Liste in den Systemeinstellungen ziehen"
+          }
+        }
+      }
+    },
+    "Keeps dictionary, modes, prompts and settings in sync across Macs through a file in this folder, e.g. in iCloud Drive. Pick the same folder on every Mac. History, API keys and the models each mode uses stay on each Mac." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hält Wörterbuch, Modi, Prompts und Einstellungen über eine Datei in diesem Ordner auf allen Macs synchron, z. B. in iCloud Drive. Wähle auf jedem Mac denselben Ordner. Verlauf, API-Schlüssel und die Modelle, die jeder Modus nutzt, bleiben auf dem jeweiligen Mac."
           }
         }
       }

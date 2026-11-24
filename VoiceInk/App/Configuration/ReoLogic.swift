@@ -167,4 +167,33 @@ enum ReoLogic {
         formatter.dateFormat = "yyyy-MM-dd HH-mm"
         return formatter.date(from: String(name.prefix(16)))
     }
+
+    // MARK: - Sync: model choices stay per Mac
+
+    /// Merges modes from another Mac but keeps this Mac's model choices: models depend on what is installed
+    /// (an MacBook without Ollama or a 7 GB model), prompts and rules do not. Modes new to this Mac take the
+    /// model choices of this Mac's default mode, so they work without a download.
+    static func keepingLocalModelChoices<Mode: MachineModelChoice>(incoming: [Mode], local: [Mode]) -> [Mode] {
+        let localByID = Dictionary(local.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let fallback = local.first(where: \.isDefault)
+        return incoming.map { remote in
+            guard let source = localByID[remote.id] ?? fallback else { return remote }
+            var merged = remote
+            merged.transcriptionModelName = source.transcriptionModelName
+            merged.isRealtimeTranscriptionEnabled = source.isRealtimeTranscriptionEnabled
+            merged.aiProvider = source.aiProvider
+            merged.aiModel = source.aiModel
+            return merged
+        }
+    }
+}
+
+/// The parts of a mode that depend on this Mac's hardware and installed models.
+protocol MachineModelChoice {
+    var id: UUID { get }
+    var isDefault: Bool { get }
+    var transcriptionModelName: String? { get set }
+    var isRealtimeTranscriptionEnabled: Bool { get set }
+    var aiProvider: String? { get set }
+    var aiModel: String? { get set }
 }

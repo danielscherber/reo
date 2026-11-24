@@ -455,7 +455,7 @@ struct SettingsView: View {
             } header: {
                 Text("Sync")
             } footer: {
-                Text("Keeps dictionary, modes, prompts and settings in sync across Macs through a file in this folder, e.g. in iCloud Drive. Pick the same folder on every Mac. History and API keys stay on each Mac.")
+                Text("Keeps dictionary, modes, prompts and settings in sync across Macs through a file in this folder, e.g. in iCloud Drive. Pick the same folder on every Mac. History, API keys and the models each mode uses stay on each Mac.")
             }
 
             Section("Diagnostics") {

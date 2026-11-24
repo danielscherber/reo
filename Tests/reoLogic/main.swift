@@ -107,4 +107,36 @@ let transcript = ReoLogic.meetingTranscript([
 check(transcript == "[08:12:34] Ich: Hallo zusammen. Können wir starten?\n[08:12:41] Andere: Hi!",
     "transcript lines: \(transcript)")
 check(ReoLogic.meetingStart(fromFileName: "notes.m4a") == nil, "no date in name")
+// Sync keeps model choices per Mac
+struct TestMode: MachineModelChoice {
+    let id: UUID
+    var isDefault = false
+    var prompt: String
+    var transcriptionModelName: String?
+    var isRealtimeTranscriptionEnabled = true
+    var aiProvider: String?
+    var aiModel: String?
+}
+let shared = UUID(), newRemote = UUID(), defaultID = UUID()
+let localModes = [
+    TestMode(id: defaultID, isDefault: true, prompt: "old", transcriptionModelName: "parakeet-redux",
+        aiProvider: "Groq", aiModel: "small"),
+    TestMode(id: shared, prompt: "old", transcriptionModelName: "parakeet-redux", isRealtimeTranscriptionEnabled: false,
+        aiProvider: "Groq", aiModel: "small"),
+]
+let remoteModes = [
+    TestMode(id: shared, prompt: "new prompt", transcriptionModelName: "ggml-large-v3-turbo", aiProvider: "Ollama",
+        aiModel: "qwen3.5:9b"),
+    TestMode(id: newRemote, prompt: "agents", transcriptionModelName: "ggml-large-v3-turbo", aiProvider: "Ollama",
+        aiModel: "qwen3.5:9b"),
+]
+let merged = ReoLogic.keepingLocalModelChoices(incoming: remoteModes, local: localModes)
+check(merged[0].prompt == "new prompt", "prompt syncs")
+check(merged[0].transcriptionModelName == "parakeet-redux" && merged[0].aiProvider == "Groq"
+    && merged[0].aiModel == "small" && !merged[0].isRealtimeTranscriptionEnabled, "own model choice kept")
+check(merged[1].prompt == "agents" && merged[1].transcriptionModelName == "parakeet-redux"
+    && merged[1].aiProvider == "Groq", "new mode uses this Mac's default models")
+check(ReoLogic.keepingLocalModelChoices(incoming: remoteModes, local: [TestMode]())[0].aiProvider == "Ollama",
+    "first sync without local modes takes the file as is")
+
 print("reo logic: all checks passed")

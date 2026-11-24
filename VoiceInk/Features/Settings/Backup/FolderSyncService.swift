@@ -79,7 +79,16 @@ final class FolderSyncService {
                 // Off the main thread: reading an iCloud/Nextcloud placeholder downloads it first.
                 // A failed read just retries next tick.
                 let data = try await Task.detached { try Data(contentsOf: fileURL) }.value
-                let backup = try JSONDecoder().decode(BackupFile.self, from: data)
+                let remote = try JSONDecoder().decode(BackupFile.self, from: data)
+                // Model choices stay per Mac; everything else in the modes comes from the other Mac.
+                let backup = BackupFile(
+                    version: remote.version, customPrompts: remote.customPrompts,
+                    modeConfigs: ReoLogic.keepingLocalModelChoices(
+                        incoming: remote.modeConfigs, local: ModeManager.shared.configurations),
+                    modeShortcuts: remote.modeShortcuts, vocabularyWords: remote.vocabularyWords,
+                    wordReplacements: remote.wordReplacements, generalSettings: remote.generalSettings,
+                    customEmojis: remote.customEmojis, customCloudModels: remote.customCloudModels,
+                    reoSettings: remote.reoSettings)
                 try await BackupImporter.apply(
                     backup, categories: Set(BackupCategory.allCases),
                     enhancementService: deps.enhancementService,
@@ -131,5 +140,20 @@ final class FolderSyncService {
 
     private static func modificationDate(of url: URL) -> Date? {
         (try? FileManager.default.attributesOfItem(atPath: url.path))?[.modificationDate] as? Date
+    }
+}
+
+extension ModeConfig: MachineModelChoice {
+    var transcriptionModelName: String? {
+        get { selectedTranscriptionModelName }
+        set { selectedTranscriptionModelName = newValue }
+    }
+    var aiProvider: String? {
+        get { selectedAIProvider }
+        set { selectedAIProvider = newValue }
+    }
+    var aiModel: String? {
+        get { selectedAIModel }
+        set { selectedAIModel = newValue }
     }
 }
