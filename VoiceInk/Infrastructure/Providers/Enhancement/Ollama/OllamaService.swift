@@ -22,7 +22,8 @@ class OllamaService: ObservableObject {
     @Published var isConnected: Bool = false
     @Published var isLoadingModels: Bool = false
 
-    private let defaultTemperature: Double = 0.3
+    // reo: 0 instead of 0.3. Tested with qwen3.5:9b: at 0.3 it dropped whole sentences from e-mails in 3 of 4 runs.
+    private let defaultTemperature: Double = 0.0
 
     init() {
         self.baseURL = UserDefaults.standard.string(forKey: "ollamaBaseURL") ?? Self.defaultBaseURL

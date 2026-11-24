@@ -1,16 +1,19 @@
 import Foundation
 
-/// reo's built-in "KI & Coding" and "Terminal" modes with their prompts, created once.
+/// reo's built-in "KI & Coding", "Terminal" and "E-Mail" modes with their prompts, each created once.
 /// Fixed ids make both Macs create the same modes, so folder sync matches them instead of duplicating;
 /// after creation they belong to the user and sync like any other mode.
 @MainActor
 enum ReoStarterModes {
-    private static let seededKey = "ReoStarterModesSeededV1"
+    /// Ids already created once; a mode the user deleted is never recreated, new starters still arrive.
+    private static let seededIDsKey = "ReoStarterModesSeededIDs"
 
     static let codingPromptID = UUID(uuidString: "5E0C0D1A-0000-4000-8000-000000000001")!
     static let terminalPromptID = UUID(uuidString: "5E0C0D1A-0000-4000-8000-000000000002")!
     static let codingModeID = UUID(uuidString: "5E0C0D1A-0000-4000-8000-000000000011")!
     static let terminalModeID = UUID(uuidString: "5E0C0D1A-0000-4000-8000-000000000012")!
+    static let mailPromptID = UUID(uuidString: "5E0C0D1A-0000-4000-8000-000000000003")!
+    static let mailModeID = UUID(uuidString: "5E0C0D1A-0000-4000-8000-000000000013")!
 
     static let codingPrompt = """
         Ich diktiere Anweisungen an KI-Assistenten und Coding-Agenten (Claude, ChatGPT, Orca, Cursor). Ich spreche Deutsch mit englischen Fachbegriffen.
@@ -34,6 +37,36 @@ enum ReoStarterModes {
         Ergebnis: Der Pfad ist `Application Support/de.stillworks.reo`.
         """
 
+    static let mailPrompt = """
+        Ich diktiere E-Mails auf Deutsch. Schreibe sie als fertige, gut lesbare E-Mail.
+
+        - Gesprochene Befehle umsetzen: "Komma" → , "Punkt" → . "Fragezeichen" → ? "Ausrufezeichen" → ! "Doppelpunkt" → : "Bindestrich" → - "Anführungszeichen auf/zu" → „ “ "Klammer auf/zu" → ( ) "neue Zeile" → Zeilenumbruch, "neuer Absatz" oder "Absatz" als Befehl → Leerzeile.
+        - Diese Wörter nur dann als Zeichen schreiben, wenn sie eindeutig als Befehl gemeint sind. "der Punkt ist", "um Punkt acht", "im zweiten Absatz" bleiben Wörter.
+        - Anrede in eine eigene Zeile, danach eine Leerzeile. Grußformel ("Viele Grüße", "Beste Grüße") mit Leerzeile davor, der Name in die Zeile darunter.
+        - Anrede und Grußformel genau mit meinen Worten ("Hi" bleibt "Hi"). Nach der Anrede mit Komma klein weiterschreiben.
+        - Sie oder du genau so, wie ich es diktiere. Ton und Wortwahl behalten, nichts weglassen, nur Füllwörter und Versprecher entfernen.
+        - Zahlen, Datum, Uhrzeit und Beträge im deutschen Format: 20.000 €, 24.11.2026, 14:30 Uhr.
+
+        Beispiel
+        Diktat: hallo frau schmitt komma neuer absatz vielen dank für ihr angebot punkt der punkt mit der lieferung ist noch offen fragezeichen neuer absatz viele grüße neue zeile daniel
+        Ergebnis:
+        Hallo Frau Schmitt,
+
+        vielen Dank für Ihr Angebot. Der Punkt mit der Lieferung ist noch offen?
+
+        Viele Grüße
+        Daniel
+
+        Diktat: hi tom komma neue zeile kurze info doppelpunkt ich bin morgen erst ab zehn uhr da punkt absatz grüße daniel
+        Ergebnis:
+        Hi Tom,
+
+        kurze Info: Ich bin morgen erst ab 10 Uhr da.
+
+        Grüße
+        Daniel
+        """
+
     static let terminalPrompt = """
         Ich diktiere Terminal-Befehle. Gib nur die Befehle aus, einen pro Zeile, klein geschrieben wie gesprochen, ohne Erklärung, ohne Nummern, ohne Backticks, ohne Satzzeichen am Ende. "Rio" → reo, "get hub" → github.
         Beispiel: Diktat "git push origin rio und danach make signed" → Ergebnis:
@@ -42,15 +75,17 @@ enum ReoStarterModes {
         """
 
     static func seedIfNeeded(enhancementService: AIEnhancementService, modeManager: ModeManager = .shared) {
-        guard !UserDefaults.standard.bool(forKey: seededKey) else { return }
-        defer { UserDefaults.standard.set(true, forKey: seededKey) }
+        var seeded = Set(UserDefaults.standard.stringArray(forKey: seededIDsKey) ?? [])
+        // Each starter is created at most once, even if the user later deletes it.
+        func firstTime(_ id: UUID) -> Bool { seeded.insert(id.uuidString).inserted }
+        defer { UserDefaults.standard.set(Array(seeded).sorted(), forKey: seededIDsKey) }
 
         var prompts = enhancementService.customPrompts
-        if !prompts.contains(where: { $0.id == codingPromptID }) {
-            prompts.append(CustomPrompt(id: codingPromptID, title: "KI & Coding", promptText: codingPrompt))
-        }
-        if !prompts.contains(where: { $0.id == terminalPromptID }) {
-            prompts.append(CustomPrompt(id: terminalPromptID, title: "Terminal", promptText: terminalPrompt))
+        for (id, title, text) in [
+            (codingPromptID, "KI & Coding", codingPrompt), (terminalPromptID, "Terminal", terminalPrompt),
+            (mailPromptID, "E-Mail", mailPrompt),
+        ] where firstTime(id) && !prompts.contains(where: { $0.id == id }) {
+            prompts.append(CustomPrompt(id: id, title: title, promptText: text))
         }
         enhancementService.customPrompts = prompts
 
@@ -70,7 +105,7 @@ enum ReoStarterModes {
         }
 
         var configurations = modeManager.configurations
-        if !configurations.contains(where: { $0.id == codingModeID }) {
+        if firstTime(codingModeID), !configurations.contains(where: { $0.id == codingModeID }) {
             configurations.append(mode(
                 id: codingModeID, name: "KI & Coding", symbol: "chevron.left.forwardslash.chevron.right",
                 apps: [
@@ -81,7 +116,7 @@ enum ReoStarterModes {
                 ],
                 urls: ["chatgpt.com", "claude.ai"], promptID: codingPromptID, screenContext: true))
         }
-        if !configurations.contains(where: { $0.id == terminalModeID }) {
+        if firstTime(terminalModeID), !configurations.contains(where: { $0.id == terminalModeID }) {
             // No screen context: terminal windows often show secrets and long logs.
             configurations.append(mode(
                 id: terminalModeID, name: "Terminal", symbol: "apple.terminal.fill",
@@ -91,6 +126,18 @@ enum ReoStarterModes {
                 ],
                 urls: [], promptID: terminalPromptID, screenContext: false))
         }
+        if firstTime(mailModeID), !configurations.contains(where: { $0.id == mailModeID }) {
+            // Screen context on: the open thread gives names and spellings.
+            configurations.append(mode(
+                id: mailModeID, name: "E-Mail", symbol: "envelope.fill",
+                apps: [
+                    ("com.apple.mail", "Mail"), ("com.microsoft.Outlook", "Outlook"),
+                    ("com.readdle.SparkDesktop", "Spark"), ("com.readdle.smartemail-Mac", "Spark Classic"),
+                ],
+                urls: ["mail.google.com", "outlook.office.com", "outlook.live.com"], promptID: mailPromptID,
+                screenContext: true))
+        }
+        guard configurations != modeManager.configurations else { return }
         modeManager.configurations = configurations
         modeManager.saveConfigurations()
     }

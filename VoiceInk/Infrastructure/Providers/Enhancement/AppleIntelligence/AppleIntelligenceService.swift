@@ -50,7 +50,7 @@ enum AppleIntelligenceService {
     @available(macOS 26.0, *)
     private static func respond(instructions: String, text: String) async throws -> String {
         let session = LanguageModelSession(instructions: instructions)
-        let response = try await session.respond(to: text, options: GenerationOptions(temperature: 0.2))
+        let response = try await session.respond(to: text, options: GenerationOptions(temperature: 0))
         return response.content
     }
 }
