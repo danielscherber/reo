@@ -39530,6 +39530,56 @@
           }
         }
       }
+    },
+    "Requires macOS 26 or later." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benötigt macOS 26 oder neuer."
+          }
+        }
+      }
+    },
+    "Turn on Apple Intelligence in System Settings." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schalte Apple Intelligence in den Systemeinstellungen ein."
+          }
+        }
+      }
+    },
+    "This Mac does not support Apple Intelligence." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Mac unterstützt Apple Intelligence nicht."
+          }
+        }
+      }
+    },
+    "Apple Intelligence is still downloading its model." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence lädt sein Modell noch herunter."
+          }
+        }
+      }
+    },
+    "Apple Intelligence is not available." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence ist nicht verfügbar."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

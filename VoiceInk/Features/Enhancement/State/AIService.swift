@@ -17,6 +17,7 @@ enum AIProvider: String, CaseIterable, Sendable {
     case assemblyAI = "AssemblyAI"
     case voiceInkRefine = "VoiceInk Refine"
     case ollama = "Ollama"
+    case appleIntelligence = "Apple Intelligence"
     case localCLI = "Local CLI"
     case custom = "Custom"
 
@@ -50,7 +51,7 @@ enum AIProvider: String, CaseIterable, Sendable {
             return ""
         case .ollama:
             return UserDefaults.standard.string(forKey: "ollamaBaseURL") ?? "http://localhost:11434"
-        case .localCLI:
+        case .appleIntelligence, .localCLI:
             return ""
         case .custom:
             return UserDefaults.standard.string(forKey: "customProviderBaseURL") ?? ""
@@ -85,6 +86,8 @@ enum AIProvider: String, CaseIterable, Sendable {
             return VoiceInkRefineService.modelName
         case .ollama:
             return UserDefaults.standard.string(forKey: "ollamaSelectedModel") ?? "mistral"
+        case .appleIntelligence:
+            return AppleIntelligenceService.modelName
         case .localCLI:
             return "local-cli"
         case .custom:
@@ -159,6 +162,8 @@ enum AIProvider: String, CaseIterable, Sendable {
             return [VoiceInkRefineService.modelName]
         case .ollama:
             return []
+        case .appleIntelligence:
+            return [AppleIntelligenceService.modelName]
         case .localCLI:
             return []
         case .custom:
@@ -170,7 +175,7 @@ enum AIProvider: String, CaseIterable, Sendable {
 
     var requiresAPIKey: Bool {
         switch self {
-        case .voiceInkRefine, .ollama, .localCLI:
+        case .voiceInkRefine, .ollama, .appleIntelligence, .localCLI:
             return false
         default:
             return true
@@ -229,6 +234,8 @@ class AIService: ObservableObject {
                 self.apiKey = ""
                 if selectedProvider == .localCLI {
                     self.isAPIKeyValid = localCLIService.isConfigured
+                } else if selectedProvider == .appleIntelligence {
+                    self.isAPIKeyValid = AppleIntelligenceService.isAvailable
                 } else if selectedProvider == .voiceInkRefine {
                     self.isAPIKeyValid = voiceInkRefineService.isAvailableInModes
                 } else {
@@ -271,6 +278,8 @@ class AIService: ObservableObject {
                 return ollamaService.isConnected
             } else if provider == .localCLI {
                 return localCLIService.isConfigured
+            } else if provider == .appleIntelligence {
+                return AppleIntelligenceService.isAvailable
             } else if provider.requiresAPIKey {
                 return APIKeyManager.shared.hasAPIKey(forProvider: provider.rawValue)
             }

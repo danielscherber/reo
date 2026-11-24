@@ -94,6 +94,11 @@ extension AIService {
                 timeout: timeout,
                 retryOnTimeout: retryOnTimeout
             )
+        case .appleIntelligence:
+            result = try await AppleIntelligenceService.enhance(
+                systemPrompt: systemPrompt ?? "",
+                text: localUserPrompt ?? chatPrompt(from: messages)
+            )
         case .localCLI:
             result = try await enhanceWithLocalCLI(
                 systemPrompt: systemPrompt ?? "",
