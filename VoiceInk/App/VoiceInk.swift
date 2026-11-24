@@ -167,6 +167,8 @@ struct VoiceInkApp: App {
         CursorGhostTextController.shared.configure(engine: engine)
         MeetingRecordingActions.configure(engine: engine, modelContext: resolvedContainer.mainContext)
 
+        // Before sync starts, so a joining Mac matches the same fixed-id modes instead of duplicating them.
+        ReoStarterModes.seedIfNeeded(enhancementService: enhancementService)
         FolderSyncService.shared.configure(
             enhancementService: enhancementService, recordingShortcutManager: recordingShortcutManager,
             menuBarManager: menuBarManager, recorderUIManager: recorderUIManager,
