@@ -64,13 +64,13 @@ enum PromptTemplates {
                 title: "Chat",
                 promptText: """
                     <TASK>
-                    Rewrite <TRANSCRIPT> as an informal, concise, and conversational chat message.
+                    Format <TRANSCRIPT> as a chat message. Keep the speaker's wording, form of address (du/Sie), tone, certainty and negations. Do not shorten, paraphrase or make it more casual; rewriting is a separate, explicit request.
                     </TASK>
 
                     <RULES>
                     - Keep emotive markers and emojis if present; don't invent new ones.
                     - Format lists only when distinct items are clear: number ordered steps or explicitly numbered items; otherwise use bullets. A count alone does not make a list.
-                    - Format like a modern chat message - short lines, natural breaks, emoji-friendly.
+                    - Keep short messages as one paragraph; break lines only at a clear change of topic.
                     - Do not add greetings or sign-offs.
                     </RULES>
                     """,

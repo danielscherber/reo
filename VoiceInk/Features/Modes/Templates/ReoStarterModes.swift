@@ -74,6 +74,34 @@ enum ReoStarterModes {
         make signed
         """
 
+    /// The original VoiceInk Chat prompt asked to rewrite casually, which contradicts the shared rule to keep
+    /// wording and du/Sie. Installs that still carry it unchanged get the new text; edited prompts stay.
+    static let legacyChatPrompt = """
+        <TASK>
+        Rewrite <TRANSCRIPT> as an informal, concise, and conversational chat message.
+        </TASK>
+
+        <RULES>
+        - Keep emotive markers and emojis if present; don't invent new ones.
+        - Format lists only when distinct items are clear: number ordered steps or explicitly numbered items; otherwise use bullets. A count alone does not make a list.
+        - Format like a modern chat message - short lines, natural breaks, emoji-friendly.
+        - Do not add greetings or sign-offs.
+        </RULES>
+        """
+
+    static func upgradeUntouchedTemplates(enhancementService: AIEnhancementService) {
+        guard let index = enhancementService.customPrompts.firstIndex(where: { $0.id == PromptTemplates.chatPromptId }),
+            enhancementService.customPrompts[index].promptText.trimmingCharacters(in: .whitespacesAndNewlines)
+                == legacyChatPrompt.trimmingCharacters(in: .whitespacesAndNewlines),
+            let current = PromptTemplates.seedPrompts.first(where: { $0.id == PromptTemplates.chatPromptId })
+        else { return }
+        var prompts = enhancementService.customPrompts
+        let stored = prompts[index]
+        prompts[index] = CustomPrompt(id: stored.id, title: stored.title, promptText: current.promptText,
+            useSystemInstructions: stored.useSystemInstructions)
+        enhancementService.customPrompts = prompts
+    }
+
     static func seedIfNeeded(enhancementService: AIEnhancementService, modeManager: ModeManager = .shared) {
         var seeded = Set(UserDefaults.standard.stringArray(forKey: seededIDsKey) ?? [])
         // Each starter is created at most once, even if the user later deletes it.

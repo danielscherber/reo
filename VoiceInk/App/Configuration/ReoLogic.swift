@@ -247,6 +247,22 @@ enum ReoLogic {
         }
         return output.joined(separator: " ")
     }
+
+    // MARK: - Context trimming for small models
+
+    /// Removes `<TAG>…</TAG>` blocks, e.g. screen and clipboard context, while keeping everything else,
+    /// in particular the selected text a rewrite command refers to.
+    static func removingTaggedBlocks(_ text: String, tags: [String]) -> String {
+        var result = text
+        for tag in tags {
+            while let start = result.range(of: "<\(tag)>"),
+                let end = result.range(of: "</\(tag)>", range: start.upperBound..<result.endIndex)
+            {
+                result.removeSubrange(start.lowerBound..<end.upperBound)
+            }
+        }
+        return result
+    }
 }
 
 /// The parts of a mode that depend on this Mac's hardware and installed models.

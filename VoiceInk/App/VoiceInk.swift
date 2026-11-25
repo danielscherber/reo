@@ -169,6 +169,7 @@ struct VoiceInkApp: App {
 
         // Before sync starts, so a joining Mac matches the same fixed-id modes instead of duplicating them.
         ReoStarterModes.seedIfNeeded(enhancementService: enhancementService)
+        ReoStarterModes.upgradeUntouchedTemplates(enhancementService: enhancementService)
         FolderSyncService.shared.configure(
             enhancementService: enhancementService, recordingShortcutManager: recordingShortcutManager,
             menuBarManager: menuBarManager, recorderUIManager: recorderUIManager,

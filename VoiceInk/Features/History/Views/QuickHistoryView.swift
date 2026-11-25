@@ -3,6 +3,7 @@ import SwiftUI
 struct QuickHistoryView: View {
     @ObservedObject var viewModel: QuickHistoryViewModel
     let onPaste: (Transcription) -> Void
+    var onPasteOriginal: (Transcription) -> Void = { _ in }
     let onDismiss: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -124,6 +125,12 @@ struct QuickHistoryView: View {
             }
 
             Spacer()
+
+            if let transcription = viewModel.selectedTranscription, transcription.hasEnhancedHistoryText {
+                HistoryCommandButton("Paste Original", shortcut: "⌥↵") {
+                    onPasteOriginal(transcription)
+                }
+            }
 
             HistoryCommandButton("Paste Text", shortcut: "↵") {
                 if let transcription = viewModel.selectedTranscription {

@@ -156,4 +156,10 @@ check(ReoLogic.joiningCodeTerms("Der Punkt ist wichtig", terms: codeTerms) == "D
     "spoken separator alone stays a word")
 check(ReoLogic.joiningCodeTerms("in der app punkt swift", terms: codeTerms) == "in der App.swift", "short file name")
 
+// Small-model context trimming keeps the selection
+let prompt = "Rules\n\n# Context\n<CURRENTLY_SELECTED_TEXT>\nMein Absatz\n</CURRENTLY_SELECTED_TEXT>\n\n<CLIPBOARD_CONTEXT>\nclip\n</CLIPBOARD_CONTEXT>\n\n<CURRENT_WINDOW_CONTEXT>\nscreen\n</CURRENT_WINDOW_CONTEXT>"
+let trimmed = ReoLogic.removingTaggedBlocks(prompt, tags: ["CURRENT_WINDOW_CONTEXT", "CLIPBOARD_CONTEXT"])
+check(trimmed.contains("Mein Absatz") && trimmed.contains("Rules"), "selection and rules kept")
+check(!trimmed.contains("clip") && !trimmed.contains("screen"), "screen and clipboard removed")
+
 print("reo logic: all checks passed")

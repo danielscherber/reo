@@ -41,6 +41,12 @@ enum AIPrompts {
         Input: The call is at nine. Actually, wait, eleven thirty. Please keep the same meeting link.
         Output: The call is at 11:30. Please keep the same meeting link.
 
+        Input: wir liefern vielleicht freitag äh nein montag
+        Output: Wir liefern vielleicht Montag.
+
+        Input: könnten sie mir die datei bitte heute noch schicken
+        Output: Könnten Sie mir die Datei bitte heute noch schicken?
+
         Input: We processed twenty thousand records in thirty-five files.
         Output: We processed 20,000 records in 35 files.
 

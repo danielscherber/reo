@@ -35,16 +35,20 @@ enum AppleIntelligenceService {
         do {
             return try await respond(instructions: systemPrompt, text: text)
         } catch LanguageModelSession.GenerationError.exceededContextWindowSize {
-            // shortcut: the ~4k-token window can't hold long screen/clipboard context, so retry without it;
-            // a shorter Apple-specific template would keep the context.
-            return try await respond(instructions: withoutContext(systemPrompt), text: text)
+            // The ~4k-token window is full. Drop screen and clipboard context first, but keep the selected
+            // text: a command like "make this shorter" is about exactly that selection.
+            let trimmed = withoutBackgroundContext(systemPrompt)
+            do {
+                return try await respond(instructions: trimmed, text: text)
+            } catch LanguageModelSession.GenerationError.exceededContextWindowSize {
+                throw EnhancementError.customError(String(localized:
+                    "The text is too long for Apple Intelligence. Select a shorter passage or use another AI provider."))
+            }
         }
     }
 
-    /// The enhancement system prompt ends with an optional "# Context" section (screen, clipboard, selection).
-    static func withoutContext(_ systemPrompt: String) -> String {
-        guard let range = systemPrompt.range(of: "\n\n# Context\n") else { return systemPrompt }
-        return String(systemPrompt[..<range.lowerBound])
+    static func withoutBackgroundContext(_ systemPrompt: String) -> String {
+        ReoLogic.removingTaggedBlocks(systemPrompt, tags: ["CURRENT_WINDOW_CONTEXT", "CLIPBOARD_CONTEXT"])
     }
 
     @available(macOS 26.0, *)

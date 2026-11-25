@@ -63,6 +63,9 @@ final class QuickHistoryController: NSObject {
                 onPaste: { [weak self] transcription in
                     self?.paste(transcription)
                 },
+                onPasteOriginal: { [weak self] transcription in
+                    self?.paste(transcription, original: true)
+                },
                 onDismiss: { [weak self] in
                     self?.dismiss()
                 }
@@ -122,7 +125,8 @@ final class QuickHistoryController: NSObject {
                 viewModel?.isShowingInfo = false
                 viewModel?.isShowingDetail = true
             } else {
-                pasteSelectedTranscription()
+                // ⌥↵ inserts the recognized text as spoken, before AI enhancement changed it.
+                pasteSelectedTranscription(original: modifiers.contains(.option))
             }
             return true
         default:
@@ -130,12 +134,12 @@ final class QuickHistoryController: NSObject {
         }
     }
 
-    private func pasteSelectedTranscription() {
+    private func pasteSelectedTranscription(original: Bool = false) {
         guard let transcription = viewModel?.transcriptionForPaste() else { return }
-        performPaste(transcription)
+        performPaste(transcription, original: original)
     }
 
-    private func paste(_ requestedTranscription: Transcription) {
+    private func paste(_ requestedTranscription: Transcription, original: Bool = false) {
         guard
             let transcription = viewModel?.transcriptionForPaste(
                 preferredID: requestedTranscription.id
@@ -144,11 +148,11 @@ final class QuickHistoryController: NSObject {
             return
         }
 
-        performPaste(transcription)
+        performPaste(transcription, original: original)
     }
 
-    private func performPaste(_ transcription: Transcription) {
-        let text = transcription.preferredHistoryText
+    private func performPaste(_ transcription: Transcription, original: Bool = false) {
+        let text = original ? transcription.text : transcription.preferredHistoryText
         let targetApplication = resolvedTargetApplication() ?? targetApplication
         self.targetApplication = nil
         dismiss()

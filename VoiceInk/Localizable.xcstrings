@@ -39640,6 +39640,26 @@
           }
         }
       }
+    },
+    "Paste Original" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Original einfügen"
+          }
+        }
+      }
+    },
+    "The text is too long for Apple Intelligence. Select a shorter passage or use another AI provider." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Text ist zu lang für Apple Intelligence. Markiere einen kürzeren Abschnitt oder nutze einen anderen KI-Anbieter."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"
