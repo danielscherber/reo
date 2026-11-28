@@ -242,7 +242,10 @@ class FluidAudioTranscriptionService: TranscriptionService {
         }
         if boostSession?.terms != terms {
             let vocabulary = CustomVocabularyContext(terms: terms.map { CustomVocabularyTerm(text: $0) })
-            guard let session = try? await VocabularyBoostingSession(vocabulary: vocabulary, ctcModels: ctcModels)
+            // FluidAudio's dictation setting (#967): the defaults favour recall and turned "oder" into "Horder",
+            // "hier die" into "Hedge" and "Mittwoch" into "Mittwald" in real dictations.
+            guard let session = try? await VocabularyBoostingSession(
+                vocabulary: vocabulary, ctcModels: ctcModels, thresholds: .init(cbw: 0, minSimilarity: 0.7))
             else { return result.text }
             boostSession = (terms, session)
         }
