@@ -4043,11 +4043,12 @@
       }
     },
     "Accessibility permission is not provided" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine Erlaubnis für „Gerätesteuerung und Datenzugriff“"
+            "value" : "Kein Zugriff auf Bedienungshilfen"
           }
         },
         "fr" : {
@@ -14060,11 +14061,12 @@
       }
     },
     "Enable Accessibility Access" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "„Gerätesteuerung und Datenzugriff“ erlauben"
+            "value" : "Bedienungshilfen aktivieren"
           }
         },
         "fr" : {
@@ -24008,11 +24010,12 @@
       }
     },
     "Open Accessibility settings" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Einstellungen für „Gerätesteuerung und Datenzugriff“ öffnen"
+            "value" : "Einstellungen für Bedienungshilfen öffnen"
           }
         },
         "fr" : {
@@ -27933,6 +27936,7 @@
       }
     },
     "Required for reo shortcuts and app-wide controls to work properly." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -30772,10 +30776,28 @@
     },
     "Skip" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überspringen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passer"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "スキップ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跳过"
           }
         }
       }
@@ -30811,10 +30833,28 @@
     },
     "Skip onboarding" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einführung überspringen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passer l'intégration"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "初期設定をスキップ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跳过新手引导"
           }
         }
       }
@@ -30849,10 +30889,28 @@
     },
     "Skip the remaining onboarding steps" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restliche Schritte der Einführung überspringen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passer les étapes restantes de l'intégration"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "残りの初期設定をスキップ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跳过剩余的新手引导步骤"
           }
         }
       }
@@ -37325,11 +37383,12 @@
       }
     },
     "reo uses Accessibility to type transcriptions directly into any app." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "reo nutzt „Gerätesteuerung und Datenzugriff“, um Transkriptionen direkt in jede App einzugeben."
+            "value" : "reo verwendet Bedienungshilfen, um Transkriptionen direkt in jede App einzugeben."
           }
         },
         "fr" : {
@@ -39302,6 +39361,24 @@
             "state" : "translated",
             "value" : "Gerätesteuerung und Datenzugriff"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contrôle de l’appareil et accès aux données"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デバイスの制御とデータへのアクセス"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设备控制和数据访问"
+          }
         }
       }
     },
@@ -39691,6 +39768,426 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "reo begrenzt laute Spitzen. Senke die Verstärkung etwas."
+          }
+        }
+      }
+    },
+    "Added with Choose Apps? Click ⓘ next to reo and turn on Control Your Entire Mac and All Apps." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit „Apps“ hinzugefügt? Klicke neben reo auf ⓘ und aktiviere „Control Your Entire Mac and All Apps“."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouté avec « Choisir des apps » ? Cliquez sur ⓘ à côté de reo et activez « Control Your Entire Mac and All Apps »."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「アプリを選択」で追加した場合は、reoの横のⓘをクリックし、「このMac全体とすべてのアプリを制御」をオンにします。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已用“选取App”添加？点按 reo 旁边的 ⓘ，然后打开“Control Your Entire Mac and All Apps”。"
+          }
+        }
+      }
+    },
+    "Allow reo in %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "reo in „%@“ erlauben"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisez reo dans « %@ »"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」でreoを許可してください"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在“%@”中允许 reo"
+          }
+        }
+      }
+    },
+    "Already allowed full access? Restart reo to apply it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vollen Zugriff schon erlaubt? Starte reo neu, um ihn zu übernehmen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accès complet déjà autorisé ? Redémarrez reo pour l’appliquer."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フルアクセスを許可済みの場合は、reoを再起動して反映してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已允许完全访问？重新启动 reo 以使其生效。"
+          }
+        }
+      }
+    },
+    "Choose Override System Protections, not Choose Apps." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle „Override System Protections“, nicht „Apps“."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez « Override System Protections », et non « Choisir des apps »."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「アプリを選択」ではなく「Override System Protections」を選択します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择“Override System Protections”，不要选“选取App”。"
+          }
+        }
+      }
+    },
+    "Click each OK, then Allow System & App Protection Override, and confirm with your password." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klicke jeweils auf „OK“, dann auf „Allow System & App Protection Override“, und bestätige mit deinem Passwort."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cliquez sur chaque « OK », puis sur « Allow System & App Protection Override », et confirmez avec votre mot de passe."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "各「OK」をクリックしてから「Allow System & App Protection Override」をクリックし、パスワードで確定します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点按每个“OK”，然后点按“Allow System & App Protection Override”，并输入密码确认。"
+          }
+        }
+      }
+    },
+    "Click Open Settings." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klicke auf „Einstellungen öffnen“."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cliquez sur « Ouvrir les paramètres »."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「設定を開く」をクリックします。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点按“打开设置”。"
+          }
+        }
+      }
+    },
+    "Couldn't paste. Allow reo in %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einfügen fehlgeschlagen. Erlaube reo in „%@“."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collage impossible. Autorisez reo dans « %@ »."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ペーストできませんでした。「%@」でreoを許可してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法粘贴。请在“%@”中允许 reo。"
+          }
+        }
+      }
+    },
+    "How to allow reo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So erlaubst du reo den Zugriff"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment autoriser reo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "reoを許可する方法"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如何允许 reo"
+          }
+        }
+      }
+    },
+    "Limited" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eingeschränkt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limité"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "制限あり"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "受限"
+          }
+        }
+      }
+    },
+    "Required for reo to work properly." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erforderlich, damit reo richtig funktioniert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nécessaire au bon fonctionnement de reo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "reoが正しく動作するために必要です。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "reo 正常运行所必需。"
+          }
+        }
+      }
+    },
+    "Restart reo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "reo neu starten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redémarrer reo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "reoを再起動"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新启动 reo"
+          }
+        }
+      }
+    },
+    "Scroll down, click +, and select reo." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scrolle nach unten, klicke auf + und wähle reo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faites défiler vers le bas, cliquez sur + et sélectionnez reo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下にスクロールして＋をクリックし、reoを選択します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "向下滚动，点按 +，然后选择 reo。"
+          }
+        }
+      }
+    },
+    "System & App Protection Override" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System & App Protection Override"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System & App Protection Override"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System & App Protection Override"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System & App Protection Override"
+          }
+        }
+      }
+    },
+    "This is the same permission reo used before. macOS now shows it differently." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist dieselbe Berechtigung wie bisher. macOS zeigt sie jetzt nur anders an."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est la même autorisation qu’avant. macOS la présente simplement différemment."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これまでと同じアクセス権です。macOSでの表示方法が変わっただけです。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这与 reo 以前使用的权限相同，只是 macOS 现在的显示方式不同。"
+          }
+        }
+      }
+    },
+    "reo needs full access to work properly." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "reo braucht vollen Zugriff, um richtig zu funktionieren."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "reo a besoin d’un accès complet pour fonctionner correctement."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "reoが正しく動作するにはフルアクセスが必要です。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "reo 需要完全访问权限才能正常运行。"
           }
         }
       }
