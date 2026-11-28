@@ -39660,6 +39660,76 @@
           }
         }
       }
+    },
+    "Test Level" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pegel testen"
+          }
+        }
+      }
+    },
+    "Stop Test" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test beenden"
+          }
+        }
+      }
+    },
+    "Could not open the microphone." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mikrofon konnte nicht geöffnet werden."
+          }
+        }
+      }
+    },
+    "After reo boost" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach reo-Verstärkung"
+          }
+        }
+      }
+    },
+    "Speak normally: the lower bar should reach the green zone, never the red end." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprich normal: Der untere Balken sollte den grünen Bereich erreichen, aber nie das rote Ende."
+          }
+        }
+      }
+    },
+    "The microphone is clipping. Lower the input level in System Settings → Sound." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Mikrofon übersteuert. Senke den Eingangspegel in Systemeinstellungen → Ton."
+          }
+        }
+      }
+    },
+    "reo is flattening loud peaks. Lower the boost a little." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "reo begrenzt laute Spitzen. Senke die Verstärkung etwas."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

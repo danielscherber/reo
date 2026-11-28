@@ -62,6 +62,12 @@ final class CoreAudioRecorder: @unchecked Sendable {
         Float32(bitPattern: peakPowerBits.load(ordering: .relaxed))
     }
 
+    /// Peak straight from the microphone, before reo's boost, for the level meter in settings.
+    private let rawPeakPowerBits = ManagedAtomic<UInt32>(Float32(-160.0).bitPattern)
+    var rawPeakPower: Float {
+        Float32(bitPattern: rawPeakPowerBits.load(ordering: .relaxed))
+    }
+
     // Pre-allocated render buffer (to avoid malloc in real-time callback)
     private var renderBuffer: UnsafeMutablePointer<Float32>?
     private var renderBufferSize: UInt32 = 0
@@ -183,6 +189,16 @@ final class CoreAudioRecorder: @unchecked Sendable {
             teardownPreparedAudioUnit()
             throw error
         }
+    }
+
+    /// Opens the input for the level meter only: meters update, no file is written and no boost applied.
+    func startMonitoring(deviceID: AudioDeviceID) throws {
+        stopRecording()
+        try prepare(deviceID: deviceID)
+        resetAudioProcessingState()
+        inputGainDB = 0
+        inputGain = 1
+        try startAudioUnit()
     }
 
     /// Stops the current recording
@@ -800,6 +816,7 @@ final class CoreAudioRecorder: @unchecked Sendable {
     private func resetMeters() {
         averagePowerBits.store(Float32(-160.0).bitPattern, ordering: .relaxed)
         peakPowerBits.store(Float32(-160.0).bitPattern, ordering: .relaxed)
+        rawPeakPowerBits.store(Float32(-160.0).bitPattern, ordering: .relaxed)
     }
 
     // MARK: - Input Callback
@@ -919,6 +936,7 @@ final class CoreAudioRecorder: @unchecked Sendable {
 
         averagePowerBits.store(avgDb.bitPattern, ordering: .relaxed)
         peakPowerBits.store(peakDb.bitPattern, ordering: .relaxed)
+        rawPeakPowerBits.store((20.0 * log10(max(peak, 0.000001))).bitPattern, ordering: .relaxed)
     }
 
     private func enqueueInputBuffer(

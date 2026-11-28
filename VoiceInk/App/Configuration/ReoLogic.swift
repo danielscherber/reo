@@ -263,6 +263,13 @@ enum ReoLogic {
         }
         return result
     }
+
+    /// Peak level after reo's input boost: the gain, then the same tanh soft limit the recorder applies.
+    static func boostedLevelDB(_ rawDB: Float, gainDB: Float) -> Float {
+        guard gainDB > 0 else { return rawDB }
+        let boosted = tanhf(powf(10, (rawDB + gainDB) / 20))
+        return 20 * log10f(max(boosted, 0.000001))
+    }
 }
 
 /// The parts of a mode that depend on this Mac's hardware and installed models.

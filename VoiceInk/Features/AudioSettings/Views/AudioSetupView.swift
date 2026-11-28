@@ -35,6 +35,7 @@ struct AudioSetupView: View {
                             .frame(width: 52, alignment: .trailing)
                     }
                 }
+                InputLevelMeterView(gainDB: inputGainDB)
             } header: {
                 Text("Microphone Boost")
             } footer: {

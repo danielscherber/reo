@@ -162,4 +162,10 @@ let trimmed = ReoLogic.removingTaggedBlocks(prompt, tags: ["CURRENT_WINDOW_CONTE
 check(trimmed.contains("Mein Absatz") && trimmed.contains("Rules"), "selection and rules kept")
 check(!trimmed.contains("clip") && !trimmed.contains("screen"), "screen and clipboard removed")
 
+// Level meter: boost raises quiet input, soft limit keeps loud input below 0 dBFS
+check(ReoLogic.boostedLevelDB(-30, gainDB: 0) == -30, "no boost, level unchanged")
+check(abs(ReoLogic.boostedLevelDB(-30, gainDB: 6) - -24) < 0.1, "quiet input gains the full boost")
+check(ReoLogic.boostedLevelDB(-2, gainDB: 12) < 0 && ReoLogic.boostedLevelDB(-2, gainDB: 12) > -1,
+    "loud input is limited just below full scale")
+
 print("reo logic: all checks passed")
