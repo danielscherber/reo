@@ -39828,34 +39828,6 @@
         }
       }
     },
-    "Already allowed full access? Restart reo to apply it." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vollen Zugriff schon erlaubt? Starte reo neu, um ihn zu übernehmen."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Accès complet déjà autorisé ? Redémarrez reo pour l’appliquer."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "フルアクセスを許可済みの場合は、reoを再起動して反映してください。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已允许完全访问？重新启动 reo 以使其生效。"
-          }
-        }
-      }
-    },
     "Choose Override System Protections, not Choose Apps." : {
       "localizations" : {
         "de" : {
@@ -40048,34 +40020,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "reo 正常运行所必需。"
-          }
-        }
-      }
-    },
-    "Restart reo" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "reo neu starten"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Redémarrer reo"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "reoを再起動"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "重新启动 reo"
           }
         }
       }
