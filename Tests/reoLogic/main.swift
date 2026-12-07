@@ -202,4 +202,15 @@ for (original, corrected) in [
     ("Ich hätte gerne, dass die Tage eine quadratische Form haben.", "Kannst du die Tage quadratisch gestalten?"),
 ] { check(!ReoLogic.isFaithfulCorrection(corrected, of: original), "invented or swapped: \(corrected)") }
 
+// Auto-Learn finds a dictation with paragraphs however the editor stores the blank line
+let paragraphs = "Erster Absatz (mit Klammer).\n\nZweiter Absatz."
+for field in ["Erster Absatz (mit Klammer).\nZweiter Absatz.", "Erster Absatz (mit Klammer).Zweiter Absatz.",
+    "Vorher. Erster\u{00A0}Absatz (mit Klammer).\n\u{200B}\nZweiter Absatz.\n"] {
+    let range = ReoLogic.rangeIgnoringWhitespace(of: paragraphs, in: field)
+    let found = range.map { (field as NSString).substring(with: $0) } ?? ""
+    check(found.hasPrefix("Erster") && found.hasSuffix("Zweiter Absatz."), "paragraphs found in \(field)")
+}
+check(ReoLogic.rangeIgnoringWhitespace(of: paragraphs, in: "Ask anything") == nil, "not in other text")
+check(ReoLogic.rangeIgnoringWhitespace(of: "ja gut", in: "ja gut ja gut") == nil, "ambiguous match refused")
+
 print("reo logic: all checks passed")

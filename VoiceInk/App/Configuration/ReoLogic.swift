@@ -305,6 +305,22 @@ enum ReoLogic {
         return Double(a.count - b.difference(from: a).removals.count) >= 0.6 * Double(max(a.count, b.count))
     }
 
+    /// Finds pasted text in a field whose editor changed the whitespace, e.g. turned the blank line between
+    /// paragraphs into one line break or none. Nil unless there is exactly one match.
+    static func rangeIgnoringWhitespace(of pasted: String, in field: String) -> NSRange? {
+        let words = pasted.split(whereSeparator: \.isWhitespace)
+        guard words.count > 1 else { return nil }
+        let gap = "[\\s\\u00A0\\u200B\\uFEFF]"
+        var pattern = NSRegularExpression.escapedPattern(for: String(words[0]))
+        for (previous, next) in zip(words, words.dropFirst()) {
+            let hadLineBreak = pasted[previous.endIndex..<next.startIndex].contains(where: \.isNewline)
+            pattern += gap + (hadLineBreak ? "*" : "+") + NSRegularExpression.escapedPattern(for: String(next))
+        }
+        guard let regex = try? NSRegularExpression(pattern: pattern) else { return nil }
+        let matches = regex.matches(in: field, range: NSRange(field.startIndex..., in: field))
+        return matches.count == 1 ? matches[0].range : nil
+    }
+
     /// Whether `current` is still the dictated `original`, possibly corrected or extended,
     /// rather than an emptied field or its placeholder ("Ask anything").
     static func isEditedVersion(_ current: String, of original: String) -> Bool {

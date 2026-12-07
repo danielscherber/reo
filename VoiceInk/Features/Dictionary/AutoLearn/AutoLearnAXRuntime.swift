@@ -55,7 +55,7 @@ final class AutoLearnAXRuntime: @unchecked Sendable {
                     for: text,
                     selectionAfterPaste: reading.selection,
                     fieldText: reading.fieldText
-                ) {
+                ) ?? ReoLogic.rangeIgnoringWhitespace(of: text, in: reading.fieldText) {
                     matchedReading = reading
                     pastedRange = resolvedRange
                     break
@@ -64,6 +64,7 @@ final class AutoLearnAXRuntime: @unchecked Sendable {
 
             guard let reading = matchedReading, let pastedRange else {
                 textReader.restoreWebAccessibility(processID: processID, appElement: AXUIElementCreateApplication(processID))
+                logger.notice("Auto Learn text not found pasted=\(text.count, privacy: .public) field=\(lastReading?.fieldText.count ?? -1, privacy: .public)")
                 return rejectCapture(
                     lastReading == nil ? "focused-text-reading-unavailable" : "pasted-range-invalid"
                 )
