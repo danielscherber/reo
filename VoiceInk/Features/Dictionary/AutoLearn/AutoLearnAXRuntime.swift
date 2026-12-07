@@ -10,6 +10,17 @@ final class AutoLearnAXRuntime: @unchecked Sendable {
         let baselineFieldText: String
         let pastedRange: NSRange
         let pastedText: String
+        var lastHeldFieldText: String?
+        var missedReads = 0
+
+        func snapshot(finalFieldText: String) -> AutoLearnFieldSnapshot {
+            AutoLearnFieldSnapshot(
+                baselineFieldText: baselineFieldText,
+                finalFieldText: finalFieldText,
+                pastedRange: pastedRange,
+                originalPastedText: pastedText
+            )
+        }
     }
 
     private let queue = DispatchQueue(label: "com.prakashjoshipax.voiceink.auto-learn.accessibility")
@@ -78,23 +89,39 @@ final class AutoLearnAXRuntime: @unchecked Sendable {
         }
     }
 
+    /// Remembers the field while it still holds the dictation, because sending a
+    /// chat message empties it. Returns false once the dictation is gone.
+    func pollField(token: AutoLearnPasteToken) async -> Bool {
+        await perform { [self] in
+            guard let active = session, active.token == token else { return false }
+            if let text = heldFieldText(active) {
+                session?.lastHeldFieldText = text
+                session?.missedReads = 0
+                return true
+            }
+            session?.missedReads += 1
+            return active.missedReads + 1 < AutoLearnLimits.maximumMissedReads
+        }
+    }
+
+    private func heldFieldText(_ active: Session) -> String? {
+        guard let text = textReader.textValue(from: active.targetElement)?.text,
+            text.utf16.count <= AccessibilityTextReader.maximumFieldUTF16Length,
+            FinalSnapshotDiffEngine.holdsDictation(active.snapshot(finalFieldText: text))
+        else { return nil }
+        return text
+    }
+
     func finishSnapshot(token: AutoLearnPasteToken) async -> AutoLearnFieldSnapshot? {
         await perform { [self] in
             guard let active = session, active.token == token else { return nil }
             session = nil
 
             defer { textReader.restoreWebAccessibility(processID: AXProcessID(active.appElement), appElement: active.appElement) }
-            guard let finalTextValue = textReader.textValue(from: active.targetElement) else { return nil }
-            let finalFieldText = finalTextValue.text
-            guard finalFieldText.utf16.count <= AccessibilityTextReader.maximumFieldUTF16Length else { return nil }
+            guard let finalFieldText = heldFieldText(active) ?? active.lastHeldFieldText else { return nil }
             guard !textIsExactlyEqual(finalFieldText, active.baselineFieldText) else { return nil }
 
-            return AutoLearnFieldSnapshot(
-                baselineFieldText: active.baselineFieldText,
-                finalFieldText: finalFieldText,
-                pastedRange: active.pastedRange,
-                originalPastedText: active.pastedText
-            )
+            return active.snapshot(finalFieldText: finalFieldText)
         }
     }
 

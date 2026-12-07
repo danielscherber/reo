@@ -1,6 +1,19 @@
 import Foundation
 
 enum FinalSnapshotDiffEngine {
+    /// False once the field was sent, cleared or shows its placeholder.
+    static func holdsDictation(_ snapshot: AutoLearnFieldSnapshot) -> Bool {
+        let baseline = snapshot.baselineFieldText as NSString
+        guard isValid(snapshot.pastedRange, inUTF16Length: baseline.length),
+            let current = correctedPastedText(
+                in: snapshot.finalFieldText,
+                beforeText: baseline.substring(to: snapshot.pastedRange.location),
+                afterText: baseline.substring(from: NSMaxRange(snapshot.pastedRange))
+            )
+        else { return false }
+        return ReoLogic.isEditedVersion(current, of: snapshot.originalPastedText)
+    }
+
     static func revision(from snapshot: AutoLearnFieldSnapshot) -> AutoLearnRevision? {
         let baseline = snapshot.baselineFieldText as NSString
 
@@ -35,7 +48,8 @@ enum FinalSnapshotDiffEngine {
         let normalizedCorrectedText = AutoLearnTextNormalizer.accessibilityComparable(
             correctedText
         )
-        guard !textIsExactlyEqual(normalizedOriginalText, normalizedCorrectedText) else {
+        // A bare prefix is a dictation being deleted from the end, not a correction.
+        guard !normalizedOriginalText.hasPrefix(normalizedCorrectedText) else {
             return nil
         }
 

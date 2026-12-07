@@ -87,6 +87,11 @@ class AIEnhancementService: ObservableObject {
             return true
         }
 
+        // Runs on device without an API key; the key check below would silently skip it.
+        if provider == .appleIntelligence {
+            return AppleIntelligenceService.isAvailable
+        }
+
         if provider == .custom {
             guard let modelName = configuration.modelName else { return false }
             return CustomAIProviderManager.shared.requestConfiguration(forModel: modelName) != nil

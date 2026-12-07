@@ -270,6 +270,23 @@ enum ReoLogic {
         let boosted = tanhf(powf(10, (rawDB + gainDB) / 20))
         return 20 * log10f(max(boosted, 0.000001))
     }
+
+    /// Whether `current` is still the dictated `original`, possibly corrected or extended,
+    /// rather than an emptied field or its placeholder ("Ask anything").
+    static func isEditedVersion(_ current: String, of original: String) -> Bool {
+        func words(_ text: String) -> [String] {
+            text.lowercased().split { !$0.isLetter && !$0.isNumber }.map(String.init)
+        }
+        let originalWords = words(original)
+        let currentWords = Set(words(current))
+        guard !originalWords.isEmpty, !currentWords.isEmpty else { return false }
+        if originalWords.filter(currentWords.contains).count * 2 >= originalWords.count { return true }
+        // In very short dictations the corrected word may be all there is: compare letters.
+        guard originalWords.count <= 3, current.count <= 64 else { return false }
+        let from = Array(original.lowercased()), to = Array(current.lowercased())
+        let shared = from.count - to.difference(from: from).removals.count
+        return Double(shared) >= 0.4 * Double(max(from.count, to.count))
+    }
 }
 
 /// The parts of a mode that depend on this Mac's hardware and installed models.

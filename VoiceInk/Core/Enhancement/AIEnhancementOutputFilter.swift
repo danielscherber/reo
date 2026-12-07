@@ -17,6 +17,11 @@ struct AIEnhancementOutputFilter {
             }
         }
 
+        processedText = processedText.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Small models (Apple's on-device one) echo the tags the dictation was sent in.
+        if processedText.hasPrefix("<TRANSCRIPT>"), processedText.hasSuffix("</TRANSCRIPT>") {
+            processedText = String(processedText.dropFirst("<TRANSCRIPT>".count).dropLast("</TRANSCRIPT>".count))
+        }
         return processedText.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }

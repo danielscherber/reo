@@ -129,6 +129,9 @@ struct AutoLearnReviewProposal: Codable, Identifiable, Sendable {
 
 enum AutoLearnLimits {
     static let observationDurationNanoseconds: UInt64 = 60_000_000_000
+    static let fieldPollNanoseconds: UInt64 = 500_000_000
+    /// About three seconds, so deleting a word to retype it does not end the observation.
+    static let maximumMissedReads = 6
     static let verificationDelayNanoseconds: UInt64 = 120_000_000
     static let focusChangeGraceNanoseconds: UInt64 = 250_000_000
     static let accessibilityTimeoutSeconds: Float = 0.20

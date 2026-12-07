@@ -168,4 +168,18 @@ check(abs(ReoLogic.boostedLevelDB(-30, gainDB: 6) - -24) < 0.1, "quiet input gai
 check(ReoLogic.boostedLevelDB(-2, gainDB: 12) < 0 && ReoLogic.boostedLevelDB(-2, gainDB: 12) > -1,
     "loud input is limited just below full scale")
 
+// Echoed transcript tags are removed only when they wrap the whole answer
+check(AIEnhancementOutputFilter.filter("<TRANSCRIPT>\nHallo Tom.\n</TRANSCRIPT>") == "Hallo Tom.", "echoed tags removed")
+check(AIEnhancementOutputFilter.filter("Das Tag <TRANSCRIPT> bleibt.") == "Das Tag <TRANSCRIPT> bleibt.", "dictated tag kept")
+
+// Auto-Learn: corrected or extended dictation counts, sent field or placeholder does not
+let dictated = "So, jetzt hab ich mal auf Vispa gestellt, aber da hab ich keine Textvorschau."
+check(ReoLogic.isEditedVersion(dictated.replacingOccurrences(of: "Vispa", with: "Whisper") + " Das Wort kam falsch.", of: dictated), "corrected and extended")
+check(ReoLogic.isEditedVersion("Whisper", of: "Vispa"), "single word corrected")
+for placeholder in ["", "\n", "Ask anything", "Frage stellen", "Frag etwas", "/ für Befehle", "@ für Dateiverweise"] {
+    for original in [dictated, "nee", "ja", "okay", "ändern", "Vispa"] {
+        check(!ReoLogic.isEditedVersion(placeholder, of: original), "\(original) is not \(placeholder)")
+    }
+}
+
 print("reo logic: all checks passed")

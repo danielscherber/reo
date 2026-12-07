@@ -114,7 +114,7 @@ signed: check setup test-logic
 test-logic:
 	@mkdir -p .local-build
 	@swiftc -o .local-build/reo-logic-tests VoiceInk/App/Configuration/AppIdentity.swift \
-		VoiceInk/App/Configuration/ReoLogic.swift Tests/reoLogic/main.swift
+		VoiceInk/App/Configuration/ReoLogic.swift VoiceInk/Core/Enhancement/AIEnhancementOutputFilter.swift Tests/reoLogic/main.swift
 	@.local-build/reo-logic-tests
 
 # Run application

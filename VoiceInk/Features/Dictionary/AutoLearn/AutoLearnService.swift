@@ -381,10 +381,7 @@ actor AutoLearnService {
                 await AutoLearnService.shared.focusMayHaveChanged(token: token)
             }
         }
-        scheduleDeadline(
-            token: token,
-            after: AutoLearnLimits.observationDurationNanoseconds
-        )
+        observeField(token: token)
     }
 
     @discardableResult
@@ -435,14 +432,19 @@ actor AutoLearnService {
         await completeSession(token: token)
     }
 
-    private func scheduleDeadline(token: AutoLearnPasteToken, after delay: UInt64) {
+    private func observeField(token: AutoLearnPasteToken) {
         deadlineTask?.cancel()
         deadlineTask = Task { [weak self] in
-            guard let self,
-                await self.sleep(nanoseconds: delay),
-                !Task.isCancelled
-            else { return }
-            await self.finalizeAtDeadline(token: token)
+            let polls = AutoLearnLimits.observationDurationNanoseconds / AutoLearnLimits.fieldPollNanoseconds
+            for _ in 0..<polls {
+                guard let self,
+                    await self.sleep(nanoseconds: AutoLearnLimits.fieldPollNanoseconds),
+                    !Task.isCancelled
+                else { return }
+                guard await self.accessibilityRuntime.pollField(token: token) else { break }
+            }
+            guard !Task.isCancelled else { return }
+            await self?.finalizeAtDeadline(token: token)
         }
     }
 
