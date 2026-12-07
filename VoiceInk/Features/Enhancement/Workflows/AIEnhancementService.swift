@@ -321,6 +321,12 @@ class AIEnhancementService: ObservableObject {
                 contextSnapshot: contextSnapshot,
                 vocabulary: preparedVocabulary
             )
+            // Only reo's pure correction prompts; every other prompt may rewrite on purpose.
+            // Throwing makes the callers keep the original text, like any failed enhancement.
+            if let promptID = configuration.prompt?.id, ReoStarterModes.correctionPromptIDs.contains(promptID),
+                !ReoLogic.isFaithfulCorrection(requestResult.text, of: text) {
+                throw EnhancementError.changedTooMuch
+            }
             let endTime = Date()
             let duration = endTime.timeIntervalSince(startTime)
             return AIEnhancementResult(
@@ -431,6 +437,7 @@ enum EnhancementError: Error {
     case invalidResponse
     case enhancementFailed
     case outputTruncated
+    case changedTooMuch
     case networkError
     case serverError
     case rateLimitExceeded
@@ -449,6 +456,8 @@ extension EnhancementError: LocalizedError {
             return String(localized: "AI enhancement failed to process the text.")
         case .outputTruncated:
             return String(localized: "The AI provider stopped before completing the enhancement.")
+        case .changedTooMuch:
+            return String(localized: "The AI changed the meaning. The original text was kept.")
         case .networkError:
             return String(localized: "Network connection failed. Check your internet.")
         case .serverError:

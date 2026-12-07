@@ -182,4 +182,24 @@ for placeholder in ["", "\n", "Ask anything", "Frage stellen", "Frag etwas", "/ 
     }
 }
 
+// AI results: corrections pass, invented text and swapped addressee do not
+for (original, corrected) in [
+    ("wir treffen uns am montag äh nein am mittwoch", "Wir treffen uns am Mittwoch."),
+    ("mit wald", "Mittwald"),
+    ("erstens die pille größer machen zweitens den branch feature schrägstrich marker nach get hub pushen",
+        "1. Die Pille größer machen.\n2. Den Branch `feature/marker` nach GitHub pushen."),
+    ("ähm kannst du in der app punkt swift die funktion apply gain so ändern dass sie maximal vierundzwanzig dezibel verstärkt",
+        "Kannst du in `App.swift` die Funktion `applyGain` so ändern, dass sie maximal 24 dB verstärkt?"),
+    ("das kostet fünfzehn tausend euro und dauert vierzig stunden", "Das kostet 15.000 € und dauert 40 Stunden."),
+    ("der pfad ist application support schrägstrich de punkt stillworks punkt reo", "Der Pfad ist `Application Support/de.stillworks.reo`."),
+] { check(ReoLogic.isFaithfulCorrection(corrected, of: original), "correction kept: \(corrected)") }
+for (original, corrected) in [
+    ("So, ich habe mal wieder umgestellt und jetzt schauen wir mal, ob das entsprechend funktioniert. Dann müsste man mit Whisper auch gucken, ob OpenAI was macht.",
+        "Bau mal.\n\n1. Die Vorschau prüfen.\n2. Mit `Whisper` überprüfen, ob `OpenAI` reagiert."),
+    ("Jag", "Kannst du in `App.swift` die Funktion `applyGain` so ändern, dass sie maximal 24 dB verstärkt?"),
+    ("Du musst das machen und mir den Link schicken.", "Ich muss das machen und mir den Link schicken."),
+    ("Machen wir die Startseite oder siehst du das anders?", "Machen wir die Startseite oder sehen Sie das anders?"),
+    ("Ich hätte gerne, dass die Tage eine quadratische Form haben.", "Kannst du die Tage quadratisch gestalten?"),
+] { check(!ReoLogic.isFaithfulCorrection(corrected, of: original), "invented or swapped: \(corrected)") }
+
 print("reo logic: all checks passed")

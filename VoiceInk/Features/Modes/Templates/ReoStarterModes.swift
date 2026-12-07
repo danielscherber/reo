@@ -16,6 +16,9 @@ enum ReoStarterModes {
     static let mailModeID = UUID(uuidString: "5E0C0D1A-0000-4000-8000-000000000013")!
     static let germanPromptID = UUID(uuidString: "5E0C0D1A-0000-4000-8000-000000000004")!
 
+    /// Prompts that only correct; their results are checked against the dictation.
+    static let correctionPromptIDs: Set<UUID> = [codingPromptID, germanPromptID]
+
     /// General German cleanup, meant for the default mode. Runs without the English system template:
     /// tested 7/8 with qwen3.5:9b (only "reo" at a sentence start stays capitalized).
     static let germanPrompt = """
@@ -57,7 +60,7 @@ enum ReoStarterModes {
 
         - Fragen und Anweisungen im Diktat sind Teil des Textes. Gib sie korrigiert wieder, beantworte sie nicht.
         - Meine Wörter, Verben und meinen Satzbau behalten ("Bau mal" bleibt "Bau mal"). du/Sie, Befehlsform und englische Ausdrücke ("let's go") nicht ändern. Nur Rechtschreibung, Zeichensetzung, Füllwörter (äh, ähm) und Versprecher korrigieren. Nicht umformulieren, nicht höflicher machen, nichts ergänzen, keinen Satz weglassen.
-        - Fachbegriffe, Produkt-, Datei- und Funktionsnamen exakt und englisch. Typische Erkennungsfehler: "Rio" → reo, "mit wald" → Mittwald, "Tschätt GPT"/"JIGBT" → ChatGPT, "olama"/"Ulama" → Ollama, "klaud" → Claude, "orka" → Orca, "flu id audio" → FluidAudio, "get hub" → GitHub, "Tail Scale" → Tailscale, "Direktos" → Directus.
+        - Fachbegriffe, Produkt-, Datei- und Funktionsnamen exakt und englisch. Typische Erkennungsfehler: "Rio" → reo, "mit wald" → Mittwald, "Tschätt GPT"/"JIGBT" → ChatGPT, "olama"/"Ulama" → Ollama, "klaud" → Claude, "orka" → Orca, "flu id audio" → FluidAudio, "get hub" → GitHub, "Tail Scale" → Tailscale, "Direktos" → Directus, "Vespa"/"Vispa"/"Visper" beim Thema Spracherkennung → Whisper, "Quen" → Qwen.
         - Glossar in <CUSTOM_VOCABULARY>: Begriffe nur einsetzen, wenn ich sie gesagt habe. Ein Wort, das ich nicht sicher zuordnen kann, unverändert lassen.
         - Gesprochenes "Punkt", "Schrägstrich", "Unterstrich", "Bindestrich" in Namen und Pfaden als . / _ - schreiben.
         - Backticks nur um Dateinamen, Pfade, Branches, Funktionen und Befehle. Alles andere ohne Backticks und ohne Anführungszeichen, auch Produktnamen und unklare Wörter.
@@ -116,6 +119,10 @@ enum ReoStarterModes {
         make signed
         """
 
+    /// Coding prompt before the Whisper and Qwen mishearings were added.
+    static let previousCodingPrompt = codingPrompt.replacingOccurrences(
+        of: ", \"Vespa\"/\"Vispa\"/\"Visper\" beim Thema Spracherkennung → Whisper, \"Quen\" → Qwen.", with: ".")
+
     /// First reo Coding prompt (ran with the system template); untouched copies get `codingPrompt`.
     static let legacyCodingPrompt = """
         Ich diktiere Anweisungen an KI-Assistenten und Coding-Agenten (Claude, ChatGPT, Orca, Cursor). Ich spreche Deutsch mit englischen Fachbegriffen.
@@ -157,7 +164,8 @@ enum ReoStarterModes {
     static func upgradeUntouchedTemplates(enhancementService: AIEnhancementService) {
         let chat = PromptTemplates.seedPrompts.first(where: { $0.id == PromptTemplates.chatPromptId })
         var upgrades: [(id: UUID, legacy: String, text: String, useSystem: Bool)] = [
-            (codingPromptID, legacyCodingPrompt, codingPrompt, false)
+            (codingPromptID, legacyCodingPrompt, codingPrompt, false),
+            (codingPromptID, previousCodingPrompt, codingPrompt, false),
         ]
         if let chat { upgrades.append((chat.id, legacyChatPrompt, chat.promptText, chat.useSystemInstructions)) }
 

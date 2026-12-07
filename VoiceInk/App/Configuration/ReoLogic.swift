@@ -271,6 +271,40 @@ enum ReoLogic {
         return 20 * log10f(max(boosted, 0.000001))
     }
 
+    /// Whether an AI result is still a correction of the dictation. False when it dropped or invented most
+    /// of the words, or swapped who is addressed (du/ich/Sie). Limits chosen on 255 real dictations.
+    static func isFaithfulCorrection(_ corrected: String, of original: String) -> Bool {
+        func tokens(_ text: String) -> [String] {
+            text.split { !$0.isLetter && !$0.isNumber }.map(String.init)
+        }
+        func counts(_ words: [String]) -> [String: Int] {
+            words.reduce(into: [:]) { $0[$1.lowercased(), default: 0] += 1 }
+        }
+        // Digits are skipped: list numbers and "vierundzwanzig" -> 24 are wanted changes.
+        let from = tokens(original).filter { !$0.allSatisfy(\.isNumber) }
+        let to = tokens(corrected).filter { !$0.allSatisfy(\.isNumber) }
+        guard !from.isEmpty, !to.isEmpty else { return true }
+
+        let du: Set = ["du", "dir", "dich", "dein", "deine", "deinen", "deinem", "deiner", "deines"]
+        let ich: Set = ["ich", "mir", "mich", "mein", "meine", "meinen", "meinem", "meiner", "meines"]
+        let sie: Set = ["Sie", "Ihnen", "Ihre", "Ihren", "Ihrem", "Ihrer"]
+        func persons(_ words: [String]) -> [Int] {
+            [words.filter { du.contains($0.lowercased()) }.count, words.filter { ich.contains($0.lowercased()) }.count,
+                words.dropFirst().filter(sie.contains).count]
+        }
+        let changes = zip(persons(from), persons(to)).map { $1 - $0 }
+        if changes.contains(where: { $0 > 0 }), changes.contains(where: { $0 < 0 }) { return false }
+
+        let toCounts = counts(to)
+        let shared = counts(from).reduce(0) { $0 + min($1.value, toCounts[$1.key] ?? 0) }
+        // Spoken self-corrections legitimately drop words, so less has to survive than may be new.
+        if Double(shared) >= 0.4 * Double(from.count), Double(shared) >= 0.6 * Double(to.count) { return true }
+        // A few words can all change ("mit wald" -> "Mittwald"): compare letters instead.
+        guard from.count <= 6 else { return false }
+        let a = Array(from.joined().lowercased()), b = Array(to.joined().lowercased())
+        return Double(a.count - b.difference(from: a).removals.count) >= 0.6 * Double(max(a.count, b.count))
+    }
+
     /// Whether `current` is still the dictated `original`, possibly corrected or extended,
     /// rather than an emptied field or its placeholder ("Ask anything").
     static func isEditedVersion(_ current: String, of original: String) -> Bool {

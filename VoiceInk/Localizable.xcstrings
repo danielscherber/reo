@@ -39701,6 +39701,16 @@
         }
       }
     },
+    "The AI changed the meaning. The original text was kept." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die KI hat den Sinn verändert. Der Originaltext wurde behalten."
+          }
+        }
+      }
+    },
     "Speak normally: the lower bar should reach the green zone, never the red end." : {
       "localizations" : {
         "de" : {
