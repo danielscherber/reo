@@ -9635,30 +9635,12 @@
         }
       }
     },
-    "Connect Ollama or configure a CLI command for local enhancement." : {
+    "Connect Ollama or oMLX, or configure a CLI command for local enhancement." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verbinde Ollama oder konfiguriere einen CLI-Befehl für die lokale Verbesserung."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connectez Ollama ou configurez une commande CLI pour une amélioration locale."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ローカルでAI補正を行うには、Ollamaに接続するかCLIコマンドを設定してください。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "连接 Ollama，或配置 CLI 命令进行本地润色。"
+            "value" : "Verbinde Ollama oder oMLX, oder konfiguriere einen CLI-Befehl für die lokale Verbesserung."
           }
         }
       }

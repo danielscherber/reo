@@ -92,6 +92,9 @@ struct ReasoningConfig {
             return ["reasoning_format": "hidden"]
         } else if provider == .groq && (modelName == "openai/gpt-oss-120b" || modelName == "openai/gpt-oss-20b") {
             return ["include_reasoning": false]
+        } else if provider == .omlx {
+            // Thinking made a one-sentence correction six times slower (1.6 s instead of 0.27 s).
+            return ["chat_template_kwargs": ["enable_thinking": false]]
         }
         return nil
     }

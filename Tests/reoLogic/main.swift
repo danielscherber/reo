@@ -213,4 +213,10 @@ for field in ["Erster Absatz (mit Klammer).\nZweiter Absatz.", "Erster Absatz (m
 check(ReoLogic.rangeIgnoringWhitespace(of: paragraphs, in: "Ask anything") == nil, "not in other text")
 check(ReoLogic.rangeIgnoringWhitespace(of: "ja gut", in: "ja gut ja gut") == nil, "ambiguous match refused")
 
+// oMLX server address
+for address in ["http://localhost:8000", " http://localhost:8000/v1/ ", "localhost:8000", "http://localhost:8000/v1/chat/completions"] {
+    check(ReoLogic.serverRoot(address) == "http://localhost:8000", "server root of \(address)")
+}
+check(ReoLogic.serverRoot("  ") == nil, "empty address refused")
+
 print("reo logic: all checks passed")

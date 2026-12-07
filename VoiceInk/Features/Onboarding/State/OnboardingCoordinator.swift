@@ -244,7 +244,7 @@ final class OnboardingCoordinator: ObservableObject {
         ]
 
         let supportedProviders = AIProvider.allCases.filter { provider in
-            provider.supportsEnhancement && provider.requiresAPIKey && provider != .custom
+            provider.supportsEnhancement && provider.requiresAPIKey && provider != .custom && provider != .omlx
         }
 
         return supportedProviders.sorted { first, second in

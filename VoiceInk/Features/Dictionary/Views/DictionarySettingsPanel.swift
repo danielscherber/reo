@@ -355,7 +355,7 @@ struct DictionarySettingsPanel: View {
                 Text("Connect this provider in AI Models to resume Auto-Learn review.")
                     .font(.caption).foregroundStyle(.secondary)
             }
-            if provider == .openRouter || provider == .ollama {
+            if provider == .openRouter || provider == .ollama || provider == .omlx {
                 Button("Refresh Models") {
                     Task { await refreshReviewModels(for: provider) }
                 }
@@ -384,6 +384,7 @@ struct DictionarySettingsPanel: View {
     private func refreshReviewModels(for provider: AIProvider) async {
         switch provider {
         case .ollama: _ = await reviewerAIService.refreshOllamaAvailability()
+        case .omlx: _ = await reviewerAIService.refreshOMLXModels()
         case .openRouter: await reviewerAIService.fetchOpenRouterModels()
         default: break
         }

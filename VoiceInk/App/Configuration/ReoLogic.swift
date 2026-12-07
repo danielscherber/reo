@@ -305,6 +305,18 @@ enum ReoLogic {
         return Double(a.count - b.difference(from: a).removals.count) >= 0.6 * Double(max(a.count, b.count))
     }
 
+    /// The server address without path, so a pasted "http://localhost:8000/v1/" works too. Nil when it is no address.
+    static func serverRoot(_ address: String) -> String? {
+        let trimmed = address.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard var parts = URLComponents(string: trimmed.contains("://") ? trimmed : "http://" + trimmed),
+            parts.host?.isEmpty == false
+        else { return nil }
+        parts.path = ""
+        parts.query = nil
+        parts.fragment = nil
+        return parts.string
+    }
+
     /// Finds pasted text in a field whose editor changed the whitespace, e.g. turned the blank line between
     /// paragraphs into one line break or none. Nil unless there is exactly one match.
     static func rangeIgnoringWhitespace(of pasted: String, in field: String) -> NSRange? {

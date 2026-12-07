@@ -9,6 +9,12 @@ struct LocalEnhancementServiceManagementView: View {
     @State private var ollamaBaseURL = UserDefaults.standard.string(forKey: "ollamaBaseURL") ?? "http://localhost:11434"
     @State private var selectedOllamaModel = UserDefaults.standard.string(forKey: "ollamaSelectedModel") ?? "mistral"
     @State private var ollamaUserRefreshError: String?
+    @State private var isOMLXExpanded = false
+    @State private var omlxBaseURL = OMLXService.baseURL
+    @State private var omlxAPIKey = ""
+    @State private var selectedOMLXModel = ""
+    @State private var isOMLXRefreshing = false
+    @State private var omlxError: String?
     @State private var localCLICommandTemplate = ""
     @State private var localCLITimeoutSeconds = LocalCLIService.defaultTimeoutSeconds
     @State private var isSyncingLocalCLIState = false
@@ -21,7 +27,7 @@ struct LocalEnhancementServiceManagementView: View {
         VStack(alignment: .leading, spacing: 10) {
             ProviderSectionHeader(
                 title: "Local Enhancement Services",
-                subtitle: "Connect Ollama or configure a CLI command for local enhancement."
+                subtitle: "Connect Ollama or oMLX, or configure a CLI command for local enhancement."
             )
             .padding(.top, 8)
 
@@ -34,6 +40,19 @@ struct LocalEnhancementServiceManagementView: View {
                     isExpanded: $isOllamaExpanded
                 ) {
                     ollamaConfiguration
+                }
+
+                Divider()
+                    .padding(.leading, 58)
+
+                LocalProviderDisclosureRow(
+                    title: Text(verbatim: "oMLX"),
+                    subtitle: Text("Local server"),
+                    systemImage: "server.rack",
+                    statusTitle: omlxStatusTitle,
+                    isExpanded: $isOMLXExpanded
+                ) {
+                    omlxConfiguration
                 }
 
                 Divider()
@@ -53,6 +72,8 @@ struct LocalEnhancementServiceManagementView: View {
         }
         .onAppear {
             selectedOllamaModel = aiService.selectedModel(for: .ollama)
+            selectedOMLXModel = aiService.selectedModel(for: .omlx)
+            omlxAPIKey = APIKeyManager.shared.getAPIKey(forProvider: AIProvider.omlx.rawValue) ?? ""
             syncLocalCLIStateFromService()
         }
     }
@@ -139,6 +160,110 @@ struct LocalEnhancementServiceManagementView: View {
                     }
                 }
             }
+        }
+    }
+
+    private var isOMLXConnected: Bool {
+        aiService.connectedProviders.contains(.omlx)
+    }
+
+    private var omlxModelNames: [String] {
+        aiService.availableModels(for: .omlx)
+    }
+
+    private var omlxStatusTitle: Text {
+        if isOMLXRefreshing { return Text("Checking") }
+        if !isOMLXConnected { return Text("Not configured") }
+        let count = omlxModelNames.count
+        return count == 0 ? Text("No models") : Text("\(count) models")
+    }
+
+    private var omlxConfiguration: some View {
+        LocalProviderExpandedContent {
+            LocalProviderFormRow(title: "Server") {
+                TextField("", text: $omlxBaseURL, prompt: Text(verbatim: OMLXService.defaultBaseURL))
+                    .textFieldStyle(.roundedBorder)
+                    .frame(maxWidth: 320)
+            }
+
+            LocalProviderFormRow(title: "API Key") {
+                HStack(spacing: 8) {
+                    SecureField("", text: $omlxAPIKey)
+                        .textFieldStyle(.roundedBorder)
+                        .frame(maxWidth: 320)
+                        .accessibilityLabel(Text("API Key"))
+
+                    Button(isOMLXConnected ? "Refresh" : "Connect", action: connectOMLX)
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+
+                    if isOMLXConnected {
+                        Button("Remove") {
+                            APIKeyManager.shared.deleteAPIKey(forProvider: AIProvider.omlx.rawValue)
+                            omlxAPIKey = ""
+                            omlxError = nil
+                            NotificationCenter.default.post(name: .aiProviderKeyChanged, object: nil)
+                            NotificationCenter.default.post(name: .AppSettingsDidChange, object: nil)
+                            aiService.objectWillChange.send()
+                        }
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+                    }
+                }
+            }
+            .disabled(isOMLXRefreshing)
+
+            if let omlxError {
+                Text(omlxError)
+                    .font(.caption)
+                    .foregroundStyle(AppTheme.Status.error)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.leading, LocalProviderMetrics.labelWidth + 12)
+            }
+
+            if isOMLXConnected, !omlxModelNames.isEmpty {
+                Divider()
+                    .padding(.leading, LocalProviderMetrics.labelWidth + 12)
+
+                LocalProviderFormRow(title: "Model") {
+                    Picker("Model", selection: $selectedOMLXModel) {
+                        ForEach(omlxModelNames, id: \.self) { model in
+                            Text(model).tag(model)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                    .labelsHidden()
+                    .frame(maxWidth: 320, alignment: .leading)
+                    .onChange(of: selectedOMLXModel) { _, newValue in
+                        aiService.selectModel(newValue, for: .omlx)
+                    }
+                }
+            }
+        }
+    }
+
+    private func connectOMLX() {
+        let provider = AIProvider.omlx.rawValue
+        let previousKey = APIKeyManager.shared.getAPIKey(forProvider: provider)
+        let key = omlxAPIKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        OMLXService.baseURL = omlxBaseURL
+        omlxBaseURL = OMLXService.baseURL
+        APIKeyManager.shared.saveAPIKey(key.isEmpty ? OMLXService.placeholderKey : key, forProvider: provider)
+        omlxError = nil
+        isOMLXRefreshing = true
+        Task { @MainActor in
+            omlxError = await aiService.refreshOMLXModels()
+            if omlxError != nil {
+                // A key that did not work must not mark oMLX as connected or replace a working one.
+                if let previousKey {
+                    APIKeyManager.shared.saveAPIKey(previousKey, forProvider: provider)
+                } else {
+                    APIKeyManager.shared.deleteAPIKey(forProvider: provider)
+                }
+            }
+            selectedOMLXModel = aiService.selectedModel(for: .omlx)
+            isOMLXRefreshing = false
+            NotificationCenter.default.post(name: .aiProviderKeyChanged, object: nil)
         }
     }
 

@@ -17,6 +17,7 @@ enum AIProvider: String, CaseIterable, Sendable {
     case assemblyAI = "AssemblyAI"
     case voiceInkRefine = "VoiceInk Refine"
     case ollama = "Ollama"
+    case omlx = "oMLX"
     case appleIntelligence = "Apple Intelligence"
     case localCLI = "Local CLI"
     case custom = "Custom"
@@ -51,6 +52,8 @@ enum AIProvider: String, CaseIterable, Sendable {
             return ""
         case .ollama:
             return UserDefaults.standard.string(forKey: "ollamaBaseURL") ?? "http://localhost:11434"
+        case .omlx:
+            return OMLXService.baseURL + "/v1/chat/completions"
         case .appleIntelligence, .localCLI:
             return ""
         case .custom:
@@ -86,6 +89,8 @@ enum AIProvider: String, CaseIterable, Sendable {
             return VoiceInkRefineService.modelName
         case .ollama:
             return UserDefaults.standard.string(forKey: "ollamaSelectedModel") ?? "mistral"
+        case .omlx:
+            return OMLXService.models.first ?? ""
         case .appleIntelligence:
             return AppleIntelligenceService.modelName
         case .localCLI:
@@ -162,6 +167,8 @@ enum AIProvider: String, CaseIterable, Sendable {
             return [VoiceInkRefineService.modelName]
         case .ollama:
             return []
+        case .omlx:
+            return OMLXService.models
         case .appleIntelligence:
             return [AppleIntelligenceService.modelName]
         case .localCLI:
@@ -718,6 +725,22 @@ class AIService: ObservableObject {
             return "HTTP \(statusCode): \(trimmedMessage)"
         default:
             return error.localizedDescription
+        }
+    }
+
+    /// Loads the model list from the oMLX server. Returns an error message, or nil on success.
+    @MainActor
+    func refreshOMLXModels() async -> String? {
+        do {
+            let models = try await OMLXService.refreshModels()
+            if !models.contains(selectedModel(for: .omlx)), let first = models.first {
+                selectModel(first, for: .omlx)
+            }
+            objectWillChange.send()
+            NotificationCenter.default.post(name: .AppSettingsDidChange, object: nil)
+            return nil
+        } catch {
+            return ollamaErrorMessage(for: error)
         }
     }
 

@@ -52,7 +52,10 @@ final class UpdaterViewModel: NSObject, ObservableObject, SPUUpdaterDelegate {
             }
             .store(in: &subscriptions)
 
-        updaterController.startUpdater()
+        // The feed and key in Info.plist are VoiceInk's: an update from there would replace reo with VoiceInk.
+        #if !LOCAL_BUILD
+            updaterController.startUpdater()
+        #endif
     }
 
     func setAutomaticallyChecksForUpdates(_ value: Bool) {

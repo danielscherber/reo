@@ -122,7 +122,8 @@ extension AIService {
                 model: resolvedModel,
                 messages: messages,
                 systemPrompt: systemPrompt,
-                temperature: 0.3,
+                // Local models drop sentences at 0.3, see OllamaService.
+                temperature: provider == .omlx ? 0 : 0.3,
                 reasoningEffort: reasoningEffort,
                 extraBody: extraBody,
                 timeout: timeout,

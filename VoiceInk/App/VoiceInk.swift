@@ -103,6 +103,11 @@ struct VoiceInkApp: App {
         _aiService = StateObject(wrappedValue: aiService)
         aiService.refreshOllamaAvailabilityInBackground()
         Task { @MainActor in
+            if APIKeyManager.shared.hasAPIKey(forProvider: AIProvider.omlx.rawValue) {
+                _ = await aiService.refreshOMLXModels()
+            }
+        }
+        Task { @MainActor in
             await aiService.fetchOpenRouterModelsIfNeededForMigration()
         }
 

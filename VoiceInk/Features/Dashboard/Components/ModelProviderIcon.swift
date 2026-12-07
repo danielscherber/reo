@@ -166,7 +166,7 @@ private struct ModelProviderIdentity {
         switch provider {
         case .voiceInkRefine:
             fallbackSystemImage = "sparkles"
-        case .ollama:
+        case .ollama, .omlx:
             fallbackSystemImage = "server.rack"
         case .localCLI:
             fallbackSystemImage = "terminal"

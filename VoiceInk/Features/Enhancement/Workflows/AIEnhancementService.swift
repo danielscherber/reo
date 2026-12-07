@@ -226,7 +226,7 @@ class AIEnhancementService: ObservableObject {
             vocabulary: vocabulary
         )
 
-        if provider != .openRouter, provider != .ollama, provider != .localCLI {
+        if provider != .openRouter, provider != .ollama, provider != .omlx, provider != .localCLI {
             try await waitForRateLimit()
         }
 
