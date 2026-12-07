@@ -165,12 +165,15 @@ final class TranscriptionDelivery {
     }
 
     private func paste(_ text: String, sendKey: FinishAndSendKey, actions: Actions) async {
-        let textToPaste = deliverableText(from: text)
-        let appendSpace = UserDefaults.standard.bool(forKey: "AppendTrailingSpace")
-        let pastedText = textToPaste + (appendSpace ? " " : "")
         actions.setState(.idle)
         SoundManager.shared.playStopSound()
         await actions.dismiss()
+
+        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+
+        let textToPaste = deliverableText(from: text)
+        let appendSpace = UserDefaults.standard.bool(forKey: "AppendTrailingSpace")
+        let pastedText = textToPaste + (appendSpace ? " " : "")
 
         let pasteTask = CursorPaster.startPasteAtCursor(pastedText, sendKey: sendKey)
 
