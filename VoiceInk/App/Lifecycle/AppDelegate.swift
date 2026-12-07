@@ -4,11 +4,35 @@ import UniformTypeIdentifiers
 
 class AppDelegate: NSObject, NSApplicationDelegate {
     weak var menuBarManager: MenuBarManager?
+    weak var engine: VoiceInkEngine?
+    private var isReleasingModels = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         menuBarManager?.applyActivationPolicy()
         ModelUpdateHintService.checkIfDue()
         MeetingDetector.shared.start()
+    }
+
+    /// whisper.cpp aborts during exit when a model is still loaded, so free the models first.
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard let engine else { return .terminateNow }
+        guard !isReleasingModels else { return .terminateLater }
+        isReleasingModels = true
+        var hasReplied = false
+        func reply() {
+            guard !hasReplied else { return }
+            hasReplied = true
+            sender.reply(toApplicationShouldTerminate: true)
+        }
+        Task { @MainActor in
+            await engine.releaseModels()
+            reply()
+        }
+        // A running transcription holds its model; never let that block quitting. A run loop timer also
+        // fires when quitting started inside a main queue block, where the task above cannot run.
+        let timeout = Timer(timeInterval: 3, repeats: false) { _ in MainActor.assumeIsolated { reply() } }
+        RunLoop.main.add(timeout, forMode: .common)
+        return .terminateLater
     }
 
     func applicationWillTerminate(_ notification: Notification) {

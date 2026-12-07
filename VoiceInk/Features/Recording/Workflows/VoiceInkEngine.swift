@@ -962,7 +962,7 @@ class VoiceInkEngine: NSObject, ObservableObject {
         }
     }
 
-    private func releaseModels() async {
+    func releaseModels() async {
         logger.notice("Releasing transcription models")
         await whisperModelManager.cleanupResources()
         await serviceRegistry.cleanup()
