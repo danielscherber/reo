@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Publishes what `make signed` left in .local-build/release/upload on dev.stillworks.de (Mittwald).
+# Publishes what `make signed` left in .local-build/release/upload: as a GitHub release and on dev.stillworks.de (Mittwald).
 # From then on every installed reo offers the update. Separate on purpose, so a release can be tried first.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -13,10 +13,14 @@ archive="$(ls reo-[0-9]*.zip)"
 grep -q "$URL/$archive\" length=\"$(stat -f %z "$archive")\"" appcast.xml || { echo "error: appcast.xml does not belong to $archive" >&2; exit 1; }
 cmp "$archive" reo.zip
 
-# GPL: the source of a published build must be public too. Tag it v<version>-<build>.
-tag="${archive#reo-}"; tag="v${tag%.zip}"
-git ls-remote --exit-code --tags https://github.com/danielscherber/reo.git "$tag" > /dev/null \
-    || { echo "error: tag $tag is not on GitHub yet" >&2; exit 1; }
+# First the GitHub release: its tag makes the source of this build public, which the GPL asks for.
+REPO=danielscherber/reo
+build="${archive#reo-}"; build="${build%.zip}"
+version="${build%-*}"
+if ! gh release view "v$build" -R "$REPO" > /dev/null 2>&1; then
+    tail -n +2 "../../../docs/releases/reo-$version.md" \
+        | gh release create "v$build" reo.zip -R "$REPO" --target "$(cat ../commit)" --title "reo $version" --notes-file -
+fi
 
 # Under temporary names first, then renamed, the feed last: nobody gets half a file or a feed without its archive.
 files=("$archive" reo.zip appcast.xml)

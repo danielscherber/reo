@@ -1,14 +1,47 @@
 # reo
 
-Dictation for macOS: writes what you say into any app, with local speech models and optional text correction.
+*reo* is the Māori word for voice, language and speech.
 
-reo is a modified version of [VoiceInk](https://github.com/Beingpax/VoiceInk) by Prakash Joshi Pax, changed since November 2026 and published under the same license, the [GNU GPL v3](LICENSE). It is not affiliated with or supported by VoiceInk; please don't report reo's bugs there.
+Dictation for macOS. Press a shortcut, speak, and reo writes the text into the app you are using. Speech recognition and text correction can both run entirely on your Mac.
 
-- Download: [dev.stillworks.de/apps](https://dev.stillworks.de/apps/) (macOS 15 or later). Each published build has a tag `v<version>-<build>` with its source.
-- Changes compared with VoiceInk: [main...reo](https://github.com/danielscherber/reo/compare/main...reo)
-- Build: `make local` for a development build, see [BUILDING.md](BUILDING.md)
+reo is a modified version of [VoiceInk](https://github.com/Beingpax/VoiceInk) by Prakash Joshi Pax, changed since November 2026 and published under the same license, the [GNU GPL v3](LICENSE). It is not affiliated with VoiceInk, so please report reo's bugs here and not there.
 
-The original VoiceInk README follows.
+**[Download](https://dev.stillworks.de/apps/)** (macOS 15 or later) · [Releases](https://github.com/danielscherber/reo/releases) · [All changes compared with VoiceInk](https://github.com/danielscherber/reo/compare/main...reo)
+
+## What reo adds
+
+**Dictation**
+- Small recorder pill with adjustable size
+- Live text right at the cursor while you speak
+- Input boost for quiet microphones, with a level meter that warns about clipping
+
+**Recognition**
+- Parakeet Redux and Phonon 2.5 as additional local models
+- Your dictionary also helps Parakeet recognize names and technical terms
+- Code names spoken as words are joined: "use audio capture" becomes `useAudioCapture`
+- Shared folder for Whisper models and hints when new models appear
+
+**Text correction**
+- oMLX and Apple Intelligence as additional on-device providers, next to Ollama
+- Ready-made German modes for AI and coding, terminal and e-mail
+- With reo's German and coding prompts, your original text is kept if the AI invents content, drops most of it or swaps "du" and "Sie"
+- Reconnects by itself when Ollama or oMLX starts later than reo
+
+**Meetings**
+- Records your microphone and the system audio as separate tracks in one file
+- Transcripts with clock time and speaker ("me" or "others")
+- Notices when a meeting starts and offers to record it
+
+**Several Macs**
+- Syncs dictionary, modes, prompts and settings through a folder you choose, such as iCloud or Nextcloud. Each Mac keeps its own choice of models.
+
+## Build it yourself
+
+`make local` creates a development build. See [BUILDING.md](BUILDING.md) for the requirements.
+
+---
+
+*The original VoiceInk README follows.*
 
 ---
 

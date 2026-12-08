@@ -21,6 +21,7 @@ BUILD_NUMBER="$(git rev-list --count HEAD)"
 
 rm -rf "$OUT"
 mkdir -p "$OUT"
+git rev-parse HEAD > "$OUT/commit" # reo-upload.sh tags this commit
 
 echo "==> Archiving"
 # LOCAL_BUILD keeps reo free of VoiceInk's license gate.
@@ -82,8 +83,9 @@ NAME="reo-$VERSION-$BUILD_NUMBER"
 mkdir -p "$UPLOAD"
 cp "$OUT/reo.zip" "$UPLOAD/$NAME.zip"
 cp "$NOTES" "$UPLOAD/$NAME.md" # same name as the archive, so generate_appcast embeds it
-SPARKLE_BIN="$(xcodebuild -project VoiceInk.xcodeproj -scheme VoiceInk -configuration Release -showBuildSettings 2>/dev/null \
-    | sed -n 's/^ *BUILD_DIR = //p' | head -1)/../../SourcePackages/artifacts/sparkle/Sparkle/bin"
+BUILD_DIR="$(xcodebuild -project VoiceInk.xcodeproj -scheme VoiceInk -configuration Release -showBuildSettings 2>/dev/null \
+    | sed -n 's/^ *BUILD_DIR = //p' | head -1)"
+SPARKLE_BIN="${BUILD_DIR%/Build/*}/SourcePackages/artifacts/sparkle/Sparkle/bin"
 # Signs with the Sparkle key in the login keychain, the same one Horder uses.
 "$SPARKLE_BIN/generate_appcast" --download-url-prefix "https://dev.stillworks.de/apps/reo/" \
     --link "https://dev.stillworks.de/apps/reo/" --embed-release-notes "$UPLOAD"
