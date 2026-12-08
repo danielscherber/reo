@@ -13,8 +13,13 @@ archive="$(ls reo-[0-9]*.zip)"
 grep -q "$URL/$archive\" length=\"$(stat -f %z "$archive")\"" appcast.xml || { echo "error: appcast.xml does not belong to $archive" >&2; exit 1; }
 cmp "$archive" reo.zip
 
+# GPL: the source of a published build must be public too. Tag it v<version>-<build>.
+tag="${archive#reo-}"; tag="v${tag%.zip}"
+git ls-remote --exit-code --tags https://github.com/danielscherber/reo.git "$tag" > /dev/null \
+    || { echo "error: tag $tag is not on GitHub yet" >&2; exit 1; }
+
 # Under temporary names first, then renamed, the feed last: nobody gets half a file or a feed without its archive.
-files=("$archive" reo.zip reo-source.zip appcast.xml)
+files=("$archive" reo.zip appcast.xml)
 for file in "${files[@]}"; do scp -q -o BatchMode=yes "$file" "$UPLOAD_HOST:$DIR/.$file.new"; done
 ssh -o BatchMode=yes "$UPLOAD_HOST" "cd '$DIR' && chmod 644 .*.new && for f in ${files[*]}; do mv \".\$f.new\" \"\$f\" || exit 1; done"
 

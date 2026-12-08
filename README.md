@@ -1,3 +1,17 @@
+# reo
+
+Dictation for macOS: writes what you say into any app, with local speech models and optional text correction.
+
+reo is a modified version of [VoiceInk](https://github.com/Beingpax/VoiceInk) by Prakash Joshi Pax, changed since November 2026 and published under the same license, the [GNU GPL v3](LICENSE). It is not affiliated with or supported by VoiceInk; please don't report reo's bugs there.
+
+- Download: [dev.stillworks.de/apps](https://dev.stillworks.de/apps/) (macOS 15 or later). Each published build has a tag `v<version>-<build>` with its source.
+- Changes compared with VoiceInk: [main...reo](https://github.com/danielscherber/reo/compare/main...reo)
+- Build: `make local` for a development build, see [BUILDING.md](BUILDING.md)
+
+The original VoiceInk README follows.
+
+---
+
 <div align="center">
   <img src="VoiceInk/Assets.xcassets/AppIcon.appiconset/256-mac.png" width="180" height="180" />
   <h1>VoiceInk</h1>

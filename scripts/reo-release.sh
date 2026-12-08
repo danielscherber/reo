@@ -17,7 +17,7 @@ ARCHIVE_ONLY="${ARCHIVE_ONLY:-0}"
 NOTES="$(ls docs/releases/reo-*.md | sort -V | tail -1)"
 VERSION="$(basename "$NOTES" .md)"; VERSION="${VERSION#reo-}"
 BUILD_NUMBER="$(git rev-list --count HEAD)"
-[[ -z "$(git status --porcelain)" ]] || { echo "error: commit first, the build number and the source archive come from the commit" >&2; exit 1; }
+[[ -z "$(git status --porcelain)" ]] || { echo "error: commit first, the build number comes from the commit" >&2; exit 1; }
 
 rm -rf "$OUT"
 mkdir -p "$OUT"
@@ -90,6 +90,4 @@ SPARKLE_BIN="$(xcodebuild -project VoiceInk.xcodeproj -scheme VoiceInk -configur
 rm "$UPLOAD/$NAME.md"
 # Only after the feed: generate_appcast refuses two identical archives in one folder.
 cp "$OUT/reo.zip" "$UPLOAD/reo.zip"
-# GPL: whoever gets the app must be able to get its source.
-git archive --format=zip --prefix="$NAME/" -o "$UPLOAD/reo-source.zip" HEAD
 echo "Done: ~/Downloads/reo.app $VERSION ($BUILD_NUMBER), notarized. Publish with scripts/reo-upload.sh"
