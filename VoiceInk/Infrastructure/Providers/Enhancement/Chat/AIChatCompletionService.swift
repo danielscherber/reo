@@ -55,8 +55,8 @@ extension AIService {
                 reasoning: policy.reasoning,
                 provider: policy.provider,
                 includeRouterMetadata: true,
-                appReferer: URL(string: "https://tryvoiceink.com"),
-                appTitle: "VoiceInk",
+                appReferer: URL(string: "https://dev.stillworks.de/apps/"),
+                appTitle: "reo",
                 timeout: timeout,
                 retryOnTimeout: retryOnTimeout
             )
