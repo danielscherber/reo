@@ -270,6 +270,7 @@ class AIService: ObservableObject {
     @Published private var openRouterModelCatalog: [OpenRouterModel] = []
     private var isOpenRouterCatalogRefreshing = false
     @Published private(set) var isOllamaRefreshing = false
+    @Published private(set) var isOMLXReachable = true
 
     var connectedProviders: [AIProvider] {
         AIProvider.allCases.filter { provider in
@@ -736,11 +737,32 @@ class AIService: ObservableObject {
             if !models.contains(selectedModel(for: .omlx)), let first = models.first {
                 selectModel(first, for: .omlx)
             }
-            objectWillChange.send()
+            isOMLXReachable = true
             NotificationCenter.default.post(name: .AppSettingsDidChange, object: nil)
             return nil
         } catch {
+            isOMLXReachable = false
             return ollamaErrorMessage(for: error)
+        }
+    }
+
+    /// Runs for the app's lifetime. After a restart of the Mac, reo may start before Ollama or oMLX:
+    /// check every minute while a server that a mode needs does not answer, otherwise every 15 minutes.
+    @MainActor
+    func monitorLocalServers() async {
+        while !Task.isCancelled {
+            _ = await refreshOllamaAvailability()
+            let usesOMLX = APIKeyManager.shared.hasAPIKey(forProvider: AIProvider.omlx.rawValue)
+            if usesOMLX {
+                _ = await refreshOMLXModels()
+            }
+
+            let isOllamaMissing = !ollamaService.isConnected
+                && ModeManager.shared.enabledConfigurations.contains {
+                    $0.isAIEnhancementEnabled && $0.selectedAIProvider == AIProvider.ollama.rawValue
+                }
+            let isOMLXMissing = usesOMLX && !isOMLXReachable
+            try? await Task.sleep(for: .seconds(isOllamaMissing || isOMLXMissing ? 60 : 15 * 60))
         }
     }
 

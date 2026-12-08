@@ -101,11 +101,8 @@ struct VoiceInkApp: App {
         // Initialize services with proper sharing of instances
         let aiService = AIService()
         _aiService = StateObject(wrappedValue: aiService)
-        aiService.refreshOllamaAvailabilityInBackground()
         Task { @MainActor in
-            if APIKeyManager.shared.hasAPIKey(forProvider: AIProvider.omlx.rawValue) {
-                _ = await aiService.refreshOMLXModels()
-            }
+            await aiService.monitorLocalServers()
         }
         Task { @MainActor in
             await aiService.fetchOpenRouterModelsIfNeededForMigration()

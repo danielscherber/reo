@@ -174,6 +174,7 @@ struct LocalEnhancementServiceManagementView: View {
     private var omlxStatusTitle: Text {
         if isOMLXRefreshing { return Text("Checking") }
         if !isOMLXConnected { return Text("Not configured") }
+        if !aiService.isOMLXReachable { return Text("Disconnected") }
         let count = omlxModelNames.count
         return count == 0 ? Text("No models") : Text("\(count) models")
     }
