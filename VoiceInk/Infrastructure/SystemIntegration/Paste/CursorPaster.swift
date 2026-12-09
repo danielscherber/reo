@@ -459,7 +459,7 @@ class CursorPaster {
     private static func showControlPermissionNotice() {
         NotificationManager.shared.showNotification(
             title: ControlPermission.statusNote
-                ?? String(localized: "Couldn't paste. Allow VoiceInk in \(ControlPermission.settingsName)."),
+                ?? String(localized: "Couldn't paste. Allow reo in \(ControlPermission.settingsName)."),
             type: .error,
             duration: 7.0,
             actionButton: (String(localized: "Open Settings"), ControlPermission.openSettings)

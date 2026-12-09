@@ -438,7 +438,7 @@ struct VoiceInkApp: App {
             break
         case .chosenAppsOnly:
             NotificationManager.shared.showNotification(
-                title: String(localized: "VoiceInk needs full access to work properly."),
+                title: String(localized: "reo needs full access to work properly."),
                 type: .warning,
                 duration: 7.0,
                 actionButton: (String(localized: "Open Settings"), ControlPermission.openSettings)
@@ -446,7 +446,7 @@ struct VoiceInkApp: App {
             return
         case .notGranted:
             NotificationManager.shared.showNotification(
-                title: String(localized: "Allow VoiceInk in \(ControlPermission.settingsName)"),
+                title: String(localized: "Allow reo in \(ControlPermission.settingsName)"),
                 type: .warning,
                 duration: 7.0,
                 actionButton: (String(localized: "Open Settings"), ControlPermission.openSettings)

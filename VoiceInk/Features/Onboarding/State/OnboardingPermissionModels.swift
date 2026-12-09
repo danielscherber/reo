@@ -129,7 +129,7 @@ enum OnboardingPermissionKind: String, CaseIterable, Identifiable {
         case .accessibility:
             return OnboardingPermissionDescriptor(
                 title: ControlPermission.settingsName,
-                subtitle: String(localized: "Required for VoiceInk to work properly.")
+                subtitle: String(localized: "Required for reo to work properly.")
             )
 
         case .screenRecording:

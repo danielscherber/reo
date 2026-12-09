@@ -838,12 +838,12 @@ private struct DashboardAccessibilityReminder: View {
     let onOpenSettings: () -> Void
 
     private var title: String {
-        String(localized: "Allow VoiceInk in \(ControlPermission.settingsName)")
+        String(localized: "Allow reo in \(ControlPermission.settingsName)")
     }
 
     private var message: String {
         ControlPermission.statusNote
-            ?? String(localized: "Required for VoiceInk to work properly.")
+            ?? String(localized: "Required for reo to work properly.")
     }
 
     var body: some View {

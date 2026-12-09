@@ -67,21 +67,21 @@ enum ControlPermission {
     static var setupHelp: SetupHelp? {
         guard usesProtectionOverride else { return nil }
         return SetupHelp(
-            title: String(localized: "How to allow VoiceInk"),
+            title: String(localized: "How to allow reo"),
             steps: [
                 String(localized: "Click Open Settings."),
-                String(localized: "Scroll down, click +, and select VoiceInk."),
+                String(localized: "Scroll down, click +, and select reo."),
                 String(localized: "Choose Override System Protections, not Choose Apps."),
                 String(
                     localized:
                         "Click each OK, then Allow System & App Protection Override, and confirm with your password."),
             ],
             note: String(
-                localized: "This is the same permission VoiceInk used before. macOS now shows it differently."),
+                localized: "This is the same permission reo used before. macOS now shows it differently."),
             chosenAppsFix: status == .chosenAppsOnly
                 ? String(
                     localized:
-                        "Added with Choose Apps? Click ⓘ next to VoiceInk and turn on Control Your Entire Mac and All Apps."
+                        "Added with Choose Apps? Click ⓘ next to reo and turn on Control Your Entire Mac and All Apps."
                 )
                 : nil
         )
@@ -89,7 +89,7 @@ enum ControlPermission {
 
     /// A short line under the permission row, or nil when nothing needs saying.
     static var statusNote: String? {
-        status == .chosenAppsOnly ? String(localized: "VoiceInk needs full access to work properly.") : nil
+        status == .chosenAppsOnly ? String(localized: "reo needs full access to work properly.") : nil
     }
 
     /// Opens the right System Settings pane. The same link opens Accessibility,
