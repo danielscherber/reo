@@ -1,5 +1,11 @@
 # Deploy-Log
 
+## 2026-12-09 20:23 – Release 1.2 (1981)
+- Commit `2d08b561`, gebaut mit `make signed`, notarisiert, veröffentlicht mit `scripts/reo-upload.sh`: GitHub-Release `v1.2-1981` und `reo-1.2-1981.zip`, `reo.zip`, `appcast.xml` auf dev.stillworks.de/apps/reo.
+- Inhalt: Fehlerbehebungen aus VoiceInk 2.30 (Einfügen, macOS 27.3, Whisper, Dateiimport, Fn).
+- Geprüft über HTTPS: alle Dateien identisch mit den lokalen, der Feed meldet Build 1981.
+- Last: nur statische Dateien, kein Neustart, keine Wirkung auf andere Projekte.
+
 ## 2026-12-08 18:56 – Release 1.1 (1968)
 - Commit `c8362062`, gebaut mit `make signed`, notarisiert, veröffentlicht mit `scripts/reo-upload.sh`: GitHub-Release `v1.1-1968` und `reo-1.1-1968.zip`, `reo.zip`, `appcast.xml` auf dev.stillworks.de/apps/reo.
 - Übersichtsseite: neues Icon und Abschnitt „Was reo kann“ (`index.html`, `assets/reo.png`).
